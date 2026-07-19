@@ -1,0 +1,3557 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D&D 5E — Wizard Companion</title>
+<style>
+/* ─── CSS VARIABLES ─────────────────────────────────────── */
+:root {
+  --gold: #c9a227;
+  --gold-dim: #8b6914;
+  --gold-bright: #e8c84a;
+  --green: #4a9e5c;
+  --green-dim: #2d6338;
+  --green-bright: #6bcf80;
+  --orange: #c97c2a;
+  --orange-dim: #8b4f14;
+  --orange-bright: #e8a04a;
+  --violet: #7c4ac9;
+  --violet-dim: #4f2d8b;
+  --violet-bright: #a06be8;
+  --red: #c94a4a;
+  --red-dim: #8b1414;
+  --red-bright: #e86b6b;
+  --radius: 6px;
+  --radius-lg: 12px;
+  --transition: 0.2s ease;
+}
+[data-theme="dark"] {
+  --bg: #0a0a0f;
+  --bg2: #12111a;
+  --bg3: #1c1828;
+  --bg4: #241f32;
+  --bg5: #2e2840;
+  --border: #3a3250;
+  --border-gold: #5a4818;
+  --text: #e8d5a3;
+  --text2: #a89878;
+  --text3: #6a5e48;
+  --shadow: rgba(0,0,0,0.6);
+  --glow: rgba(201,162,39,0.15);
+}
+[data-theme="light"] {
+  --bg: #f0ebe0;
+  --bg2: #e8e0cc;
+  --bg3: #ddd5be;
+  --bg4: #d0c8b0;
+  --bg5: #c4bca4;
+  --border: #b0a888;
+  --border-gold: #8b6914;
+  --text: #2a1f0a;
+  --text2: #5a4a28;
+  --text3: #8a7a58;
+  --shadow: rgba(0,0,0,0.2);
+  --glow: rgba(201,162,39,0.1);
+}
+
+/* ─── RESET & BASE ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+button { cursor: pointer; font-family: inherit; }
+input, textarea, select { font-family: inherit; }
+.hidden { display: none !important; }
+
+/* ─── HEADER ─────────────────────────────────────────────── */
+#header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: var(--bg2);
+  border-bottom: 2px solid var(--border-gold);
+  box-shadow: 0 2px 12px var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#header-title {
+  font-size: 0.75rem;
+  color: var(--text2);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#header-char {
+  font-size: 1.1rem;
+  color: var(--gold);
+  font-weight: bold;
+  white-space: nowrap;
+}
+.header-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-gold);
+  background: var(--bg3);
+  color: var(--text);
+  font-size: 0.8rem;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.btn:hover { background: var(--bg4); border-color: var(--gold); color: var(--gold); }
+.btn-gold { background: var(--gold-dim); border-color: var(--gold); color: #fff; }
+.btn-gold:hover { background: var(--gold); color: #000; }
+.btn-icon { padding: 6px 8px; font-size: 1rem; }
+
+/* ─── TABS ───────────────────────────────────────────────── */
+#tabs {
+  display: flex;
+  background: var(--bg2);
+  border-bottom: 2px solid var(--border-gold);
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 54px;
+  z-index: 99;
+}
+#tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  padding: 10px 18px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--text2);
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all var(--transition);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tab-btn:hover { color: var(--text); background: var(--bg3); }
+.tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); background: var(--bg3); }
+
+/* ─── TAB CONTENT ────────────────────────────────────────── */
+.tab-panel { display: none; padding: 16px; }
+.tab-panel.active { display: block; }
+
+/* ─── CARDS & SECTIONS ───────────────────────────────────── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: 0 2px 8px var(--shadow);
+  position: relative;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 20px var(--glow);
+  pointer-events: none;
+}
+.card-title {
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border-gold);
+  padding-bottom: 6px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+
+/* ─── EDITABLE FIELDS ────────────────────────────────────── */
+.editable {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text);
+  transition: all var(--transition);
+  outline: none;
+  width: 100%;
+}
+.editable:hover { border-color: var(--border); }
+.editable:focus { border-color: var(--gold); background: var(--bg3); }
+
+/* ─── STAT BLOCKS ────────────────────────────────────────── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.stat-block {
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-lg);
+  padding: 10px 6px;
+  text-align: center;
+  transition: all var(--transition);
+}
+.stat-block:hover { border-color: var(--gold); box-shadow: 0 0 8px var(--glow); }
+.stat-name { font-size: 0.65rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text2); margin-bottom: 2px; }
+.stat-score {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  text-align: center;
+  width: 100%;
+  color: var(--text);
+  cursor: pointer;
+}
+.stat-score:focus { outline: 1px solid var(--gold); border-radius: 4px; background: var(--bg4); }
+.stat-mod {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: var(--gold);
+  margin-top: 2px;
+}
+
+/* ─── PROFICIENCY BADGES ─────────────────────────────────── */
+.skill-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: var(--radius);
+  transition: background var(--transition);
+  font-size: 0.85rem;
+}
+.skill-row:hover { background: var(--bg3); }
+.skill-bonus {
+  font-weight: bold;
+  font-size: 0.95rem;
+  min-width: 30px;
+  text-align: right;
+}
+.skill-name { flex: 1; color: var(--text); }
+.skill-stat-badge {
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+  padding: 1px 5px;
+  border-radius: 10px;
+  background: var(--bg4);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.prof-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+}
+.prof-dot.proficient { background: var(--gold); border-color: var(--gold); }
+.prof-dot.expert { background: var(--gold-bright); border-color: var(--gold-bright); box-shadow: 0 0 4px var(--gold); }
+
+/* ─── SAVING THROWS ──────────────────────────────────────── */
+.save-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.save-item {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+.save-item.proficient { border-color: var(--gold-dim); }
+.save-bonus { font-weight: bold; font-size: 1rem; color: var(--gold); min-width: 28px; }
+
+/* ─── PASSIVE ABILITIES ──────────────────────────────────── */
+.passive-item {
+  background: var(--bg3);
+  border-left: 3px solid var(--gold-dim);
+  padding: 6px 10px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+.passive-name { color: var(--gold); font-weight: bold; }
+.passive-desc { color: var(--text2); font-size: 0.78rem; margin-top: 2px; }
+
+/* ─── BATTLE TAB ─────────────────────────────────────────── */
+.hp-display {
+  text-align: center;
+  padding: 10px;
+}
+.hp-numbers {
+  font-size: 2.5rem;
+  font-weight: bold;
+  line-height: 1;
+}
+.hp-current { color: var(--green-bright); }
+.hp-current.wounded { color: var(--orange-bright); }
+.hp-current.critical { color: var(--red-bright); }
+.hp-temp { color: #7ec8e3; }
+.hp-sep { color: var(--text3); }
+.hp-max { color: var(--text2); }
+.hp-bar-wrap {
+  height: 8px;
+  background: var(--bg4);
+  border-radius: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.hp-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease, background 0.4s ease;
+}
+.hp-controls {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.hp-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-gold);
+  background: var(--bg3);
+  color: var(--text);
+  font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.hp-btn:hover { background: var(--bg4); border-color: var(--gold); }
+.hp-input {
+  width: 56px;
+  text-align: center;
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.9rem;
+  padding: 4px;
+}
+
+/* ─── DEATH SAVES OVERLAY ────────────────────────────────── */
+#death-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.death-modal {
+  background: var(--bg2);
+  border: 2px solid var(--red);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+  text-align: center;
+  max-width: 340px;
+  width: 90%;
+  box-shadow: 0 0 40px rgba(200,50,50,0.4);
+}
+.death-title { font-size: 1.4rem; color: var(--red-bright); margin-bottom: 6px; letter-spacing: 2px; }
+.death-subtitle { color: var(--text2); font-size: 0.8rem; margin-bottom: 20px; }
+.death-saves-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.death-die {
+  width: 36px; height: 36px;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.death-die.success { border-color: var(--green); background: var(--green-dim); color: var(--green-bright); }
+.death-die.failure { border-color: var(--red); background: var(--red-dim); color: var(--red-bright); }
+.death-die:hover { transform: scale(1.1); }
+.death-label { font-size: 0.7rem; letter-spacing: 1px; color: var(--text2); margin-bottom: 4px; }
+
+/* ─── COMBAT STATS MINI ──────────────────────────────────── */
+.combat-stat {
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  text-align: center;
+}
+.combat-stat-val { font-size: 1.4rem; font-weight: bold; color: var(--gold); }
+.combat-stat-lbl { font-size: 0.65rem; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
+
+/* ─── ACTION SECTIONS (BG3 style) ───────────────────────── */
+.action-section { margin-bottom: 16px; }
+.action-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+.action-section-header.actions-hdr { background: var(--green-dim); color: var(--green-bright); border: 1px solid var(--green); }
+.action-section-header.bonus-hdr { background: var(--orange-dim); color: var(--orange-bright); border: 1px solid var(--orange); }
+.action-section-header.reaction-hdr { background: var(--violet-dim); color: var(--violet-bright); border: 1px solid var(--violet); }
+.action-list { border: 1px solid; border-top: none; border-radius: 0 0 var(--radius) var(--radius); }
+.action-list.actions-list { border-color: var(--green); }
+.action-list.bonus-list { border-color: var(--orange); }
+.action-list.reaction-list { border-color: var(--violet); }
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.action-item:last-child { border-bottom: none; }
+.action-item:hover { background: var(--bg3); }
+.action-item-name { flex: 1; font-weight: bold; }
+.action-item-type { font-size: 0.7rem; color: var(--text2); }
+.action-item-dmg { color: var(--gold); font-weight: bold; white-space: nowrap; font-size: 0.9rem; }
+.action-item-notes { font-size: 0.72rem; color: var(--text3); margin-top: 1px; }
+.action-icon { font-size: 1rem; }
+
+/* ─── SPELL SLOTS ────────────────────────────────────────── */
+.spell-slots-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.spell-slot-group { background: var(--bg3); border: 1px solid var(--border-gold); border-radius: var(--radius); padding: 6px 10px; text-align: center; min-width: 70px; }
+.spell-slot-level { font-size: 0.65rem; color: var(--text2); letter-spacing: 1px; margin-bottom: 4px; }
+.spell-slot-pips { display: flex; gap: 4px; justify-content: center; }
+.pip {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-dim);
+  background: var(--bg4);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.pip.filled { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 4px var(--gold); }
+.pip:hover { transform: scale(1.2); }
+
+/* portent styles live in BATTLE TAB REDESIGN section */
+
+/* ─── ARCANE RECOVERY ────────────────────────────────────── */
+.arcane-recovery {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--bg3);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-gold);
+}
+.arcane-pip {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-dim);
+  background: var(--bg4);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.arcane-pip.filled { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 6px var(--gold); }
+.arcane-pip:hover { transform: scale(1.15); }
+
+/* ─── INSPIRATION ────────────────────────────────────────── */
+.inspiration-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.insp-die {
+  width: 44px; height: 44px;
+  background: radial-gradient(circle at 30% 30%, var(--gold), var(--gold-dim));
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: #000;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(201,162,39,0.4);
+  border: 2px solid var(--gold-bright);
+  position: relative;
+  transition: all var(--transition);
+}
+.insp-die:hover { transform: scale(1.05); box-shadow: 0 4px 14px rgba(201,162,39,0.5); }
+.insp-die.zero { background: var(--bg3); border-color: var(--border); color: var(--text3); box-shadow: none; }
+.insp-count {
+  width: 24px;
+  background: transparent;
+  border: none;
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: #000;
+  text-align: center;
+  font-family: inherit;
+}
+.insp-count.zero { color: var(--text3); }
+
+/* ─── EQUIPMENT TAB ──────────────────────────────────────── */
+.equip-section { margin-bottom: 14px; }
+.equip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+  font-size: 0.85rem;
+}
+.equip-item:hover { background: var(--bg3); }
+.equip-item:last-child { border-bottom: none; }
+.equip-icon { font-size: 1.1rem; flex-shrink: 0; }
+.equip-name { font-weight: bold; color: var(--text); }
+.equip-detail { color: var(--text2); font-size: 0.78rem; }
+.equip-badge {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  border: 1px solid;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.equip-badge.equipped { border-color: var(--green); color: var(--green-bright); background: var(--green-dim); }
+.equip-badge.magic { border-color: var(--violet); color: var(--violet-bright); background: var(--violet-dim); }
+.eq-del-btn {
+  background: none; border: none; color: var(--text3); cursor: pointer;
+  font-size: 1rem; line-height: 1; padding: 0 2px; flex-shrink: 0;
+  opacity: 0; transition: opacity var(--transition), color var(--transition);
+}
+.equip-item:hover .eq-del-btn { opacity: 1; }
+.eq-del-btn:hover { color: #e74c3c !important; }
+.eq-add-form {
+  margin-top: 8px; padding: 10px; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.eq-form-input {
+  width: 100%; padding: 5px 8px; font-size: 0.78rem;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text); box-sizing: border-box;
+}
+.eq-form-input:focus { border-color: var(--gold); outline: none; }
+.eq-form-actions { display: flex; gap: 6px; margin-top: 2px; }
+.charge-pip {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-right: 2px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.charge-pip.filled { background: var(--violet-bright); }
+.charge-pip.empty { background: var(--bg4); border: 1px solid var(--border); }
+
+.currency-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 10px;
+  background: var(--bg3);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-gold);
+}
+.currency-item { text-align: center; }
+.currency-val {
+  font-size: 1.3rem;
+  font-weight: bold;
+  width: 60px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--gold);
+  font-family: inherit;
+}
+.currency-val:focus { outline: none; border-color: var(--gold); background: var(--bg4); }
+.currency-lbl { font-size: 0.65rem; color: var(--text2); letter-spacing: 1px; }
+.currency-gp { color: #ffd700; }
+.currency-sp { color: #c0c0c0; }
+.currency-cp { color: #b87333; }
+
+/* ─── LAYOUT ──────────────────────────────────────────────── */
+.page-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.page-cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.col-span-2 { grid-column: span 2; }
+.col-span-3 { grid-column: span 3; }
+
+/* ─── CHARACTER INFO ─────────────────────────────────────── */
+.char-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+  font-size: 0.78rem;
+}
+.char-meta-item { display: flex; flex-direction: column; gap: 2px; }
+.char-meta-lbl { font-size: 0.6rem; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
+.char-meta-val {
+  color: var(--text2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 2px 4px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  transition: all var(--transition);
+}
+.char-meta-val:focus { border-color: var(--gold); background: var(--bg3); outline: none; color: var(--text); }
+.char-name-big {
+  font-size: 1.8rem;
+  color: var(--gold);
+  font-weight: bold;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-gold);
+  width: 100%;
+  font-family: inherit;
+  margin-bottom: 8px;
+}
+.char-name-big:focus { outline: none; border-bottom-color: var(--gold); }
+
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--gold-dim);
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  color: var(--gold-bright);
+  font-weight: bold;
+}
+.level-badge input {
+  width: 28px;
+  background: transparent;
+  border: none;
+  color: var(--gold-bright);
+  font-weight: bold;
+  font-size: 0.8rem;
+  text-align: center;
+  font-family: inherit;
+}
+.level-badge input:focus { outline: none; }
+
+.prof-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  color: var(--text2);
+}
+.prof-badge strong { color: var(--gold); }
+
+/* ─── NOTES ──────────────────────────────────────────────── */
+.notes-area {
+  width: 100%;
+  min-height: 80px;
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 8px;
+  resize: vertical;
+}
+.notes-area:focus { outline: none; border-color: var(--gold); }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .page-cols { grid-template-columns: 1fr; }
+  .page-cols-3 { grid-template-columns: 1fr; }
+  .col-span-2, .col-span-3 { grid-column: span 1; }
+  .stat-grid { grid-template-columns: repeat(3, 1fr); }
+  .save-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  #header { padding: 8px 12px; }
+  .tab-btn { padding: 8px 12px; font-size: 0.75rem; }
+  .tab-panel { padding: 10px; }
+  .stat-grid { grid-template-columns: repeat(3, 1fr); }
+  .page-cols { gap: 10px; }
+}
+/* iPad mini portrait */
+@media (max-width: 768px) and (min-width: 601px) {
+  .stat-grid { grid-template-columns: repeat(6, 1fr); }
+  .page-cols { grid-template-columns: 1fr 1fr; }
+  .page-cols-3 { grid-template-columns: 1fr 1fr; }
+  .col-span-3 { grid-column: span 2; }
+}
+
+/* ─── SCROLL BAR ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+/* ─── SEPARATOR ──────────────────────────────────────────── */
+.sep { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+
+/* ─── TAG PILLS ──────────────────────────────────────────── */
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  background: var(--bg3);
+  margin: 2px;
+}
+.tag.lang { border-color: var(--violet-dim); color: var(--violet-bright); background: var(--violet-dim); }
+
+/* ─── SMALL TEXT ─────────────────────────────────────────── */
+.text-sm { font-size: 0.78rem; }
+.text-xs { font-size: 0.68rem; }
+.text-gold { color: var(--gold); }
+.text-muted { color: var(--text2); }
+.text-dim { color: var(--text3); }
+.text-green { color: var(--green-bright); }
+.text-orange { color: var(--orange-bright); }
+.text-violet { color: var(--violet-bright); }
+.text-red { color: var(--red-bright); }
+.text-bold { font-weight: bold; }
+.mt-4 { margin-top: 4px; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.flex { display: flex; }
+.flex-wrap { flex-wrap: wrap; }
+.gap-6 { gap: 6px; }
+.gap-8 { gap: 8px; }
+.align-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+
+.battle-stats-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ─── INPUT RESET ────────────────────────────────────────── */
+input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+/* ─── TOOLTIP ────────────────────────────────────────────── */
+[data-tip] { position: relative; }
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg4);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  color: var(--text);
+  white-space: pre;
+  z-index: 1000;
+  pointer-events: none;
+  box-shadow: 0 2px 8px var(--shadow);
+  min-width: 120px;
+  text-align: center;
+}
+
+/* ─── ORNAMENT ────────────────────────────────────────────── */
+.ornament {
+  text-align: center;
+  color: var(--border-gold);
+  font-size: 0.8rem;
+  letter-spacing: 4px;
+  margin: 4px 0;
+}
+
+/* ─── BATTLE TAB REDESIGN ────────────────────────────────── */
+
+/* Stats strip */
+.battle-strip {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--bg2);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 6px;
+  box-shadow: 0 2px 12px var(--shadow);
+}
+.battle-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 30px var(--glow);
+  pointer-events: none;
+}
+.battle-strip { position: relative; }
+
+.bstrip-hp {
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  flex-shrink: 0;
+}
+.bstrip-hp-nums {
+  font-size: 2.4rem;
+  font-weight: bold;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+.bstrip-hp-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.hp-temp-badge {
+  font-size: 0.9rem;
+  color: #7ec8e3;
+  margin-left: 6px;
+  font-weight: normal;
+}
+
+.bstrip-div {
+  width: 1px;
+  height: 50px;
+  background: var(--border-gold);
+  margin: 0 10px;
+  flex-shrink: 0;
+  align-self: center;
+}
+.bstrip-stat {
+  text-align: center;
+  padding: 4px 12px;
+  flex-shrink: 0;
+  min-width: 64px;
+}
+.bstrip-val {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: var(--gold);
+  line-height: 1;
+}
+.bstrip-lbl {
+  font-size: 0.6rem;
+  color: var(--text3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* Main 3-col grid */
+.battle-main {
+  display: grid;
+  grid-template-columns: 230px 1fr 270px;
+  gap: 12px;
+  align-items: start;
+}
+.battle-col-left,
+.battle-col-center,
+.battle-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.battle-resource-card { padding: 10px 12px; }
+.battle-resource-card .card-title { margin-bottom: 8px; }
+
+/* Portent dice redesign */
+.portent-dice { display: flex; gap: 10px; flex-wrap: wrap; }
+.portent-die {
+  position: relative;
+  width: 60px; height: 60px;
+  border-radius: var(--radius);
+  border: 2px solid var(--gold-dim);
+  background: var(--bg3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  overflow: hidden;
+}
+.portent-die:hover:not(.used) { border-color: var(--gold); box-shadow: 0 0 14px var(--glow); }
+.portent-die.used {
+  border-color: var(--red-dim);
+  border-style: solid;
+  opacity: 0.75;
+}
+.portent-val-input {
+  width: 44px;
+  background: transparent;
+  border: none;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--gold);
+  font-family: inherit;
+  cursor: text;
+  line-height: 1;
+}
+.portent-val-input.used-val {
+  color: var(--red-bright);
+  text-decoration: line-through;
+  text-decoration-color: var(--red);
+}
+.portent-val-input:focus { outline: none; }
+.portent-die-lbl {
+  font-size: 0.55rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  line-height: 1;
+  margin-top: 1px;
+}
+.portent-die:not(.used) .portent-die-lbl { color: var(--text3); }
+.portent-die.used .portent-die-lbl { color: var(--red-dim); }
+.portent-used-mark {
+  position: absolute;
+  top: 2px; right: 3px;
+  font-size: 0.6rem;
+  color: var(--red-bright);
+}
+
+/* Status effects */
+.status-effects-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 28px;
+  margin-bottom: 8px;
+}
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  border: 1px solid;
+  cursor: default;
+  transition: all var(--transition);
+}
+.status-tag.harmful   { border-color: var(--red);    color: var(--red-bright);    background: var(--red-dim); }
+.status-tag.neutral   { border-color: var(--border);  color: var(--text2);         background: var(--bg3); }
+.status-tag.beneficial{ border-color: var(--green);   color: var(--green-bright);  background: var(--green-dim); }
+.status-tag.concentration { border-color: var(--violet); color: var(--violet-bright); background: var(--violet-dim); }
+.status-remove {
+  background: none; border: none;
+  color: inherit; font-size: 0.8rem;
+  cursor: pointer; opacity: 0.6;
+  line-height: 1; padding: 0 0 0 2px;
+  transition: opacity var(--transition);
+}
+.status-remove:hover { opacity: 1; }
+.status-empty { font-size: 0.75rem; color: var(--text3); font-style: italic; padding: 4px 2px; }
+
+.status-add-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.status-quick-select {
+  flex: 1;
+  min-width: 100px;
+  padding: 5px 6px;
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.status-quick-select:focus { outline: none; border-color: var(--gold); }
+.status-custom-input {
+  flex: 1;
+  min-width: 80px;
+  padding: 5px 8px;
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+}
+.status-custom-input:focus { outline: none; border-color: var(--gold); }
+.status-add-btn {
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  border-color: var(--green);
+  color: var(--green-bright);
+  flex-shrink: 0;
+}
+.status-add-btn:hover { background: var(--green-dim); color: var(--green-bright); border-color: var(--green); }
+
+/* Battle right-column saves: 2-col fits the 270px panel */
+#b-save-grid { grid-template-columns: repeat(2, 1fr) !important; }
+#b-save-grid .save-item { padding: 5px 8px; font-size: 0.8rem; }
+
+/* iPad overrides for battle */
+body.layout-ipad .battle-main { grid-template-columns: 1fr !important; }
+body.layout-ipad .battle-strip { flex-wrap: wrap; }
+body.layout-ipad .bstrip-div { display: none; }
+
+@media (max-width: 900px) {
+  .battle-main { grid-template-columns: 1fr !important; }
+  .bstrip-div { display: none; }
+  .battle-strip { flex-wrap: wrap; gap: 8px; }
+}
+
+/* ─── BATTLE QUEUE TAB ──────────────────────────────────── */
+.queue-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.queue-row {
+  display: grid;
+  grid-template-columns: 22px 52px minmax(60px, 160px) 78px 1fr 22px;
+  align-items: center; gap: 8px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem; transition: background var(--transition);
+}
+.queue-row:last-child { border-bottom: none; }
+.queue-row:hover { background: var(--bg3); }
+.queue-row.queue-ally  { border-left: 3px solid var(--green); }
+.queue-row.queue-enemy { border-left: 3px solid #c0392b; }
+.queue-row.hp-danger   { background: rgba(192,57,43,0.10); }
+.queue-row.hp-danger:hover { background: rgba(192,57,43,0.16); }
+.queue-rank { color: var(--text3); font-size: 0.7rem; text-align: right; }
+.queue-init-input {
+  width: 44px; text-align: center; padding: 3px 4px; font-size: 0.82rem;
+  background: var(--bg2); border: 1px solid var(--border-gold); border-radius: var(--radius);
+  color: var(--gold-bright); font-weight: bold;
+}
+.queue-name { font-weight: bold; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue-type-toggle {
+  font-size: 0.65rem; padding: 2px 7px; border-radius: 10px; border: 1px solid;
+  cursor: pointer; white-space: nowrap; background: none;
+  transition: all var(--transition);
+}
+.queue-type-toggle.ally  { border-color: var(--green); color: var(--green-bright); }
+.queue-type-toggle.enemy { border-color: #c0392b; color: #e74c3c; }
+/* HP group */
+.queue-hp-wrap { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.queue-hp-heart { font-size: 0.85rem; flex-shrink: 0; transition: color 0.3s; }
+.queue-hp-cur, .queue-hp-max {
+  width: 38px; text-align: center; padding: 3px 2px; font-size: 0.8rem;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text); flex-shrink: 0; transition: color 0.3s, border-color 0.3s;
+}
+.queue-hp-sep { color: var(--text3); font-size: 0.8rem; flex-shrink: 0; }
+.queue-hp-bar { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; min-width: 30px; }
+.queue-hp-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease, background-color 0.4s ease; }
+.queue-row-del {
+  background: none; border: none; color: var(--text3); cursor: pointer;
+  font-size: 1rem; padding: 0 2px; opacity: 0;
+  transition: opacity var(--transition), color var(--transition);
+}
+.queue-row:hover .queue-row-del { opacity: 1; }
+.queue-row-del:hover { color: #e74c3c !important; }
+.queue-empty {
+  padding: 24px 16px; text-align: center; color: var(--text3); font-size: 0.85rem;
+}
+.queue-add-grid {
+  display: grid; grid-template-columns: 1fr 80px; gap: 6px; margin-bottom: 8px;
+}
+.q-type-btn {
+  padding: 5px 14px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text2); cursor: pointer; font-size: 0.78rem;
+  transition: all var(--transition);
+}
+.q-type-btn.active[data-type="ally"]  { border-color: var(--green); color: var(--green-bright); background: var(--green-dim); }
+.q-type-btn.active[data-type="enemy"] { border-color: #c0392b; color: #e74c3c; background: rgba(192,57,43,0.15); }
+.q-hp-input { width: 110px !important; }
+.queue-quick-btn { font-size: 0.75rem; padding: 4px 10px; }
+
+/* ─── SPELLS WIKI ───────────────────────────────────────── */
+.spells-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
+.spells-level-tabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:14px; }
+.spells-level-btn {
+  padding:5px 13px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--radius); color:var(--text2); cursor:pointer; font-size:0.75rem;
+  transition:all var(--transition);
+}
+.spells-level-btn.active { border-color:var(--gold); color:var(--gold-bright); background:var(--gold-dim); }
+.spells-level-btn:hover:not(.active) { background:var(--bg3); color:var(--text); }
+.spells-table-wrap { overflow-x:auto; }
+.spells-table { width:100%; border-collapse:collapse; font-size:0.83rem; }
+.spells-table thead th {
+  text-align:left; padding:8px 12px; font-size:0.68rem; letter-spacing:1.5px;
+  text-transform:uppercase; color:var(--gold); border-bottom:2px solid var(--border-gold);
+  white-space:nowrap; background:var(--bg);
+}
+.spells-table tbody td { padding:7px 12px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.spell-row { cursor:pointer; transition:background var(--transition); }
+.spell-row:hover { background:var(--bg3); }
+.spell-row.expanded { background:var(--bg3); }
+.spell-row.expanded td { border-bottom:none; }
+.spell-name-cell { display:flex; align-items:center; gap:8px; }
+.spell-expand-arrow { color:var(--text3); font-size:0.7rem; flex-shrink:0; transition:color 0.2s; width:10px; }
+.spell-row:hover .spell-expand-arrow,.spell-row.expanded .spell-expand-arrow { color:var(--gold); }
+.spell-name { font-weight:bold; color:var(--text); }
+.spell-tag {
+  display:inline-block; font-size:0.6rem; padding:1px 4px; border-radius:4px;
+  border:1px solid; vertical-align:middle; margin-left:3px;
+}
+.spell-tag.ritual { border-color:var(--gold); color:var(--gold-bright); }
+.spell-tag.conc   { border-color:#5dade2; color:#85c1e9; }
+/* school badge colors */
+.school-badge { font-size:0.67rem; padding:2px 7px; border-radius:8px; border:1px solid; white-space:nowrap; }
+.school-abjuration    { border-color:#2980b9; color:#85c1e9; }
+.school-conjuration   { border-color:#27ae60; color:#58d68d; }
+.school-divination    { border-color:#8e44ad; color:#bb8fce; }
+.school-enchantment   { border-color:#c0392b; color:#e57373; }
+.school-evocation     { border-color:#e67e22; color:#f0a142; }
+.school-illusion      { border-color:#9b59b6; color:#c39bd3; }
+.school-necromancy    { border-color:#1e8449; color:#58d68d; }
+.school-transmutation { border-color:#9a7d0a; color:#c8d400; }
+/* expanded detail */
+@keyframes spellFadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+.spell-detail-row td { padding:0; border-bottom:1px solid var(--border); animation:spellFadeIn 0.15s ease; }
+.spell-detail-inner { padding:14px 20px 16px; background:var(--bg2); border-left:3px solid var(--gold); }
+.spell-detail-meta { display:flex; flex-wrap:wrap; gap:20px; margin-bottom:12px; }
+.spell-meta-item { min-width:100px; }
+.spell-meta-lbl { font-size:0.65rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); margin-bottom:3px; }
+.spell-meta-val { font-size:0.83rem; color:var(--text); }
+.spell-desc { font-size:0.83rem; color:var(--text2); line-height:1.65; white-space:pre-line; }
+.spell-higher { font-size:0.8rem; color:var(--text2); margin-top:10px; }
+.spell-higher strong { color:var(--gold-bright); }
+.spell-lists { font-size:0.75rem; color:var(--text3); margin-top:8px; }
+.spell-lists strong { color:var(--text2); }
+.spells-empty { padding:40px 16px; text-align:center; color:var(--text3); font-size:0.88rem; line-height:1.6; }
+
+/* ─── DICE TAB ───────────────────────────────────────────── */
+.dice-subtab-bar {
+  display: flex;
+  gap: 0;
+  margin-bottom: 14px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  width: fit-content;
+}
+.dice-subtab-btn {
+  padding: 8px 20px;
+  border: none;
+  background: var(--bg3);
+  color: var(--text2);
+  font-family: inherit;
+  font-size: 0.82rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.dice-subtab-btn + .dice-subtab-btn { border-left: 1px solid var(--border-gold); }
+.dice-subtab-btn:hover { background: var(--bg4); color: var(--text); }
+.dice-subtab-btn.active { background: var(--gold-dim); color: var(--gold-bright); }
+.dice-subpanel { display: none; }
+.dice-subpanel.active { display: block; }
+
+/* Dice face buttons */
+.dice-face-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.dice-face-btn {
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  border: 2px solid var(--border-gold);
+  background: var(--bg3);
+  color: var(--gold);
+  font-size: 1.1rem;
+  font-weight: bold;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: flex; align-items: center; justify-content: center;
+}
+.dice-face-btn:hover {
+  background: var(--bg4);
+  border-color: var(--gold);
+  transform: scale(1.06);
+  box-shadow: 0 0 12px var(--glow);
+}
+.dice-face-btn:active { transform: scale(0.96); }
+.dice-face-btn.d20-btn {
+  border-color: var(--gold);
+  background: var(--gold-dim);
+  color: var(--gold-bright);
+  font-size: 1.3rem;
+}
+.dice-face-btn.rolling {
+  animation: diceShake 0.35s ease;
+}
+@keyframes diceShake {
+  0%,100% { transform: rotate(0deg) scale(1.05); }
+  20% { transform: rotate(-8deg) scale(1.1); }
+  40% { transform: rotate(8deg) scale(1.1); }
+  60% { transform: rotate(-5deg) scale(1.08); }
+  80% { transform: rotate(5deg) scale(1.06); }
+}
+
+/* Custom roll inputs */
+.dice-custom-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.dice-input-group { display: flex; flex-direction: column; gap: 3px; }
+.dice-lbl { font-size: 0.65rem; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
+.dice-num-input {
+  width: 64px;
+  padding: 6px 8px;
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+  text-align: center;
+  transition: border-color var(--transition);
+}
+.dice-num-input:focus { outline: none; border-color: var(--gold); background: var(--bg4); }
+
+/* Advantage toggle */
+.adv-toggle-row {
+  display: flex;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.adv-btn {
+  flex: 1;
+  padding: 6px 4px;
+  border: none;
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 0.72rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.adv-btn + .adv-btn { border-left: 1px solid var(--border-gold); }
+.adv-btn:hover { background: var(--bg4); color: var(--text); }
+.adv-btn.active[data-adv="none"] { background: var(--bg4); color: var(--text); }
+.adv-btn.active[data-adv="advantage"] { background: var(--green-dim); color: var(--green-bright); }
+.adv-btn.active[data-adv="disadvantage"] { background: var(--red-dim); color: var(--red-bright); }
+
+/* Roll button */
+.dice-roll-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: var(--radius);
+  border: 2px solid var(--gold);
+  background: var(--gold-dim);
+  color: var(--gold-bright);
+  font-size: 1rem;
+  font-weight: bold;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all var(--transition);
+}
+.dice-roll-btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 16px var(--glow); }
+.dice-roll-btn:active { transform: scale(0.98); }
+
+/* Result display */
+.dice-result-display {
+  font-size: 4rem;
+  font-weight: bold;
+  text-align: center;
+  color: var(--gold);
+  line-height: 1;
+  padding: 10px 0 6px;
+  transition: all 0.2s ease;
+  min-height: 80px;
+  display: flex; align-items: center; justify-content: center;
+}
+.dice-result-display.crit { color: var(--green-bright); text-shadow: 0 0 20px var(--green); }
+.dice-result-display.fumble { color: var(--red-bright); text-shadow: 0 0 20px var(--red); }
+.dice-result-breakdown {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text2);
+  min-height: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* History items */
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.82rem;
+  transition: background var(--transition);
+}
+.history-item:last-child { border-bottom: none; }
+.history-item:hover { background: var(--bg3); }
+.history-die { color: var(--text3); min-width: 60px; }
+.history-total { font-weight: bold; color: var(--gold); margin-left: auto; }
+.history-rolls { color: var(--text2); flex: 1; }
+.history-crit { color: var(--green-bright); font-weight: bold; }
+.history-fumble { color: var(--red-bright); font-weight: bold; }
+
+/* Action roller */
+.ar-select {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+.ar-select:focus { outline: none; border-color: var(--gold); }
+.ar-select option { background: var(--bg3); }
+.ar-detail {
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 0.82rem;
+}
+.ar-detail-name { font-size: 1rem; font-weight: bold; color: var(--gold); margin-bottom: 6px; }
+.ar-detail-row { display: flex; gap: 6px; align-items: center; margin-bottom: 3px; }
+.ar-detail-lbl { color: var(--text3); font-size: 0.7rem; min-width: 70px; }
+.ar-detail-val { color: var(--text); font-weight: bold; }
+
+/* ─── LAYOUT FRAME & MODE TOGGLE ────────────────────────── */
+#app-frame { min-height: 100vh; }
+
+body.layout-ipad #app-frame {
+  max-width: 744px;
+  margin: 0 auto;
+  box-shadow: 0 0 60px rgba(0,0,0,0.7), 0 0 0 1px var(--border-gold);
+  font-size: 0.92em;
+  position: relative;
+}
+/* iPad: force single col on character tab */
+body.layout-ipad #tab-character > .page-cols {
+  grid-template-columns: 1fr !important;
+}
+/* iPad: keep 6-col stat grid (still fits at 744px) */
+body.layout-ipad .stat-grid {
+  grid-template-columns: repeat(6, 1fr) !important;
+}
+/* iPad: 3-col saves */
+body.layout-ipad .save-grid {
+  grid-template-columns: repeat(3, 1fr) !important;
+}
+/* iPad: equipment 2 cols fine */
+/* iPad: smaller header name */
+body.layout-ipad #header-char { font-size: 0.9rem; }
+/* iPad: tighter tab labels */
+body.layout-ipad .tab-btn { padding: 9px 12px; font-size: 0.78rem; }
+
+/* iPad indicator strip */
+body.layout-ipad #app-frame::before {
+  content: '📱 iPad Mini View — 744px';
+  display: block;
+  text-align: center;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  color: var(--text3);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-gold);
+  padding: 3px 0;
+  text-transform: uppercase;
+}
+
+/* layout toggle button group */
+.layout-toggle {
+  display: flex;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.layout-btn {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 0;
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: inherit;
+  white-space: nowrap;
+}
+.layout-btn + .layout-btn { border-left: 1px solid var(--border-gold); }
+.layout-btn:hover { background: var(--bg4); color: var(--text); }
+.layout-btn.active { background: var(--gold-dim); color: var(--gold-bright); border-color: var(--gold); }
+</style>
+</head>
+<body class="layout-desktop">
+<div id="app-frame">
+
+<!-- ═══════════════════════════════════════════════ HEADER -->
+<div id="header">
+  <div>
+    <div id="header-title">⚔ D&D 5E — Wizard Companion</div>
+    <div id="header-char">Loading…</div>
+  </div>
+  <div class="header-controls">
+    <label class="btn btn-icon" title="Import JSON" style="position:relative;overflow:hidden;">
+      📂 Import
+      <input type="file" accept=".json" id="import-file" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
+    </label>
+    <button class="btn btn-icon" id="btn-export" title="Export JSON">💾 Export</button>
+    <div class="layout-toggle" title="Switch layout">
+      <button class="layout-btn active" id="btn-layout-desktop">💻 Desktop</button>
+      <button class="layout-btn" id="btn-layout-ipad">📱 iPad</button>
+    </div>
+    <button class="btn btn-icon" id="btn-theme" title="Toggle theme">🌙</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ TABS -->
+<div id="tabs">
+  <button class="tab-btn active" data-tab="character">⚔ Character</button>
+  <button class="tab-btn" data-tab="equipment">🎒 Equipment</button>
+  <button class="tab-btn" data-tab="battle">🗡 Battle</button>
+  <button class="tab-btn" data-tab="queue">⚡ Queue</button>
+  <button class="tab-btn" data-tab="dice">🎲 Dice</button>
+  <button class="tab-btn" data-tab="spells">✨ Spells</button>
+  <button class="tab-btn" data-tab="bestiary">🐉 Bestiary</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════ CHARACTER TAB -->
+<div id="tab-character" class="tab-panel active">
+  <div class="page-cols" style="grid-template-columns:1fr 320px;">
+
+    <!-- Left column -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+
+      <!-- Identity card -->
+      <div class="card">
+        <div class="flex align-center justify-between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <div>
+            <input class="char-name-big" id="c-name" value="Aldric Voss" style="font-size:1.6rem;">
+          </div>
+          <div class="flex gap-8 align-center flex-wrap">
+            <div class="level-badge">Lvl <input id="c-level" type="number" min="1" max="20" value="3"></div>
+            <div class="prof-badge">Prof: <strong id="c-prof">+2</strong></div>
+            <div id="c-xp" class="text-xs text-dim">900 / 2700 XP</div>
+          </div>
+        </div>
+        <div class="char-meta-grid">
+          <div class="char-meta-item"><span class="char-meta-lbl">Race</span><input class="char-meta-val" id="c-race" value="Half-Elf"></div>
+          <div class="char-meta-item"><span class="char-meta-lbl">Class</span><input class="char-meta-val" id="c-class" value="Wizard"></div>
+          <div class="char-meta-item"><span class="char-meta-lbl">Subclass</span><input class="char-meta-val" id="c-subclass" value="School of Divination"></div>
+          <div class="char-meta-item"><span class="char-meta-lbl">Background</span><input class="char-meta-val" id="c-background" value="Sage"></div>
+          <div class="char-meta-item"><span class="char-meta-lbl">Alignment</span><input class="char-meta-val" id="c-alignment" value="Chaotic Good"></div>
+          <div class="char-meta-item"><span class="char-meta-lbl">XP</span><input class="char-meta-val" id="c-xp-val" type="number" value="900"></div>
+        </div>
+      </div>
+
+      <!-- Ability Scores -->
+      <div class="card">
+        <div class="card-title">Ability Scores</div>
+        <div class="stat-grid" id="stat-grid"></div>
+      </div>
+
+      <!-- Saving Throws -->
+      <div class="card">
+        <div class="card-title">Saving Throws</div>
+        <div class="save-grid" id="save-grid"></div>
+      </div>
+
+      <!-- Passive Abilities -->
+      <div class="card">
+        <div class="card-title">Passive Abilities & Traits</div>
+        <div id="passive-list"></div>
+      </div>
+
+      <!-- Languages -->
+      <div class="card">
+        <div class="card-title">Languages</div>
+        <div id="lang-list"></div>
+      </div>
+
+      <!-- Notes -->
+      <div class="card">
+        <div class="card-title">Notes</div>
+        <textarea class="notes-area" id="char-notes" placeholder="Session notes…"></textarea>
+      </div>
+
+    </div><!-- /left col -->
+
+    <!-- Right column: skills -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="position:sticky;top:100px;">
+        <div class="card-title flex justify-between align-center">
+          <span>Skills & Proficiencies</span>
+          <span class="text-xs text-dim">● = Proficient</span>
+        </div>
+        <div id="skill-list"></div>
+      </div>
+    </div>
+
+  </div><!-- /page-cols -->
+</div>
+
+<!-- ═══════════════════════════════════════════════ EQUIPMENT TAB -->
+<div id="tab-equipment" class="tab-panel">
+  <div class="page-cols">
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <!-- Currency -->
+      <div class="card">
+        <div class="card-title">Currency</div>
+        <div class="currency-row">
+          <div class="currency-item">
+            <div class="currency-gp" style="font-size:1.3rem;">🪙</div>
+            <input class="currency-val currency-gp" id="eq-gp" type="number" value="45">
+            <div class="currency-lbl">Gold</div>
+          </div>
+          <div class="currency-item">
+            <div class="currency-sp" style="font-size:1.3rem;">🥈</div>
+            <input class="currency-val currency-sp" id="eq-sp" type="number" value="12">
+            <div class="currency-lbl">Silver</div>
+          </div>
+          <div class="currency-item">
+            <div class="currency-cp" style="font-size:1.3rem;">🪙</div>
+            <input class="currency-val currency-cp" id="eq-cp" type="number" value="7">
+            <div class="currency-lbl">Copper</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Armor -->
+      <div class="card" id="eq-card-weapons-armor">
+        <div class="card-title flex justify-between align-center">
+          <span>⚔ Weapons & Armor</span>
+          <button class="btn text-xs" onclick="showEqAddForm('weapons-armor', document.getElementById('eq-card-weapons-armor'))">+ Add</button>
+        </div>
+        <div id="eq-weapons-list"></div>
+      </div>
+
+      <!-- Magic items -->
+      <div class="card" id="eq-card-magic">
+        <div class="card-title flex justify-between align-center">
+          <span>✨ Magic Items</span>
+          <button class="btn text-xs" onclick="showEqAddForm('magic', document.getElementById('eq-card-magic'))">+ Add</button>
+        </div>
+        <div id="eq-magic-list"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <!-- Scrolls -->
+      <div class="card" id="eq-card-scrolls">
+        <div class="card-title flex justify-between align-center">
+          <span>📜 Scrolls</span>
+          <button class="btn text-xs" onclick="showEqAddForm('scrolls', document.getElementById('eq-card-scrolls'))">+ Add</button>
+        </div>
+        <div id="eq-scrolls-list"></div>
+      </div>
+
+      <!-- Consumables -->
+      <div class="card" id="eq-card-consumables">
+        <div class="card-title flex justify-between align-center">
+          <span>🧪 Potions & Consumables</span>
+          <button class="btn text-xs" onclick="showEqAddForm('consumables', document.getElementById('eq-card-consumables'))">+ Add</button>
+        </div>
+        <div id="eq-consumables-list"></div>
+      </div>
+
+      <!-- Inventory -->
+      <div class="card" id="eq-card-inventory">
+        <div class="card-title flex justify-between align-center">
+          <span>🎒 Inventory</span>
+          <button class="btn text-xs" onclick="showEqAddForm('inventory', document.getElementById('eq-card-inventory'))">+ Add</button>
+        </div>
+        <div id="eq-inventory-list"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ BATTLE TAB -->
+<div id="tab-battle" class="tab-panel">
+
+  <!-- ── STATS STRIP ─────────────────────────────────── -->
+  <div class="battle-strip">
+
+    <!-- HP block -->
+    <div class="bstrip-hp">
+      <div class="bstrip-hp-nums">
+        <span class="hp-current" id="hp-current-text">14</span>
+        <span style="color:var(--text3);font-size:1.6rem;"> / </span>
+        <span class="hp-max" id="hp-max-text">14</span>
+        <span id="hp-temp-badge" class="hp-temp-badge hidden"></span>
+      </div>
+      <div class="hp-bar-wrap" style="margin:4px 0;">
+        <div class="hp-bar" id="hp-bar"></div>
+      </div>
+      <div class="bstrip-hp-controls">
+        <button class="hp-btn" id="hp-minus">−</button>
+        <input class="hp-input" id="hp-delta" type="number" value="1" min="0">
+        <button class="hp-btn" id="hp-plus">+</button>
+        <button class="btn text-xs" id="hp-temp-btn" style="margin-left:4px;">+Tmp</button>
+        <button class="btn text-xs" id="hp-max-btn">⚙</button>
+        <button class="btn text-xs" id="hp-heal-btn" style="border-color:var(--green);color:var(--green-bright);">Full</button>
+      </div>
+      <div id="hp-temp-row" class="text-xs text-muted" style="display:none;text-align:center;margin-top:2px;">
+        Temp: +<span id="hp-temp-text">0</span>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="bstrip-div"></div>
+
+    <!-- Key numbers -->
+    <div class="bstrip-stat"><div class="bstrip-val" id="b-ac">—</div><div class="bstrip-lbl">AC</div></div>
+    <div class="bstrip-stat"><div class="bstrip-val" id="b-init">—</div><div class="bstrip-lbl">Initiative</div></div>
+    <div class="bstrip-stat"><div class="bstrip-val" id="b-speed">—</div><div class="bstrip-lbl">Speed</div></div>
+
+    <div class="bstrip-div"></div>
+
+    <div class="bstrip-stat" style="--accent:var(--violet);">
+      <div class="bstrip-val" id="b-spell-atk" style="color:var(--violet-bright);">—</div>
+      <div class="bstrip-lbl">Spell Atk</div>
+    </div>
+    <div class="bstrip-stat" style="--accent:var(--violet);">
+      <div class="bstrip-val" id="b-spell-dc" style="color:var(--violet-bright);">—</div>
+      <div class="bstrip-lbl">Save DC</div>
+    </div>
+    <div class="bstrip-stat" data-tip="Passive Perception&#10;= 10 + Perception modifier&#10;Used by DM when you're not&#10;actively searching">
+      <div class="bstrip-val" id="b-passive-perc">—</div>
+      <div class="bstrip-lbl">Passive Perc.</div>
+    </div>
+  </div><!-- /battle-strip -->
+
+  <!-- ── MAIN BATTLE AREA (3 columns) ──────────────── -->
+  <div class="battle-main">
+
+    <!-- ── LEFT COL: Resources ──────────────────────── -->
+    <div class="battle-col-left">
+
+      <!-- Inspiration -->
+      <div class="card battle-resource-card">
+        <div class="card-title">Inspiration</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="insp-die" id="insp-die">
+            <input class="insp-count" id="insp-count" type="number" min="0" value="1">
+          </div>
+          <div class="text-xs text-muted">Points available<br>click − / + to use</div>
+        </div>
+      </div>
+
+      <!-- Portent -->
+      <div class="card battle-resource-card">
+        <div class="card-title">Portent Dice <span class="text-xs text-muted" style="font-weight:normal;text-transform:none;letter-spacing:0;">(click die to use · dbl-click to reset)</span></div>
+        <div class="portent-dice" id="portent-dice"></div>
+      </div>
+
+      <!-- Arcane Recovery -->
+      <div class="card battle-resource-card">
+        <div class="card-title">Arcane Recovery</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="arcane-recovery" id="arcane-recovery-row" style="border:none;padding:0;background:none;"></div>
+          <div class="text-xs text-muted">1/Long Rest<br>Recover ≤ lvl 5 slots</div>
+        </div>
+      </div>
+
+      <!-- Spell Slots -->
+      <div class="card battle-resource-card">
+        <div class="card-title">Spell Slots</div>
+        <div class="spell-slots-grid" id="b-spell-slots"></div>
+      </div>
+
+      <!-- Cantrips -->
+      <div class="card battle-resource-card">
+        <div class="card-title">Cantrips</div>
+        <div id="b-cantrips" class="flex flex-wrap gap-6"></div>
+      </div>
+
+    </div><!-- /left col -->
+
+    <!-- ── CENTER COL: Actions ──────────────────────── -->
+    <div class="battle-col-center">
+      <div class="action-section" style="margin-bottom:0;height:100%;">
+        <div class="action-section-header actions-hdr">⚔ Actions</div>
+        <div class="action-list actions-list" id="b-actions"></div>
+      </div>
+    </div><!-- /center col -->
+
+    <!-- ── RIGHT COL: Bonus, Reactions, Saves, Status ─ -->
+    <div class="battle-col-right">
+
+      <!-- Bonus Actions -->
+      <div class="action-section">
+        <div class="action-section-header bonus-hdr">⚡ Bonus Actions</div>
+        <div class="action-list bonus-list" id="b-bonus"></div>
+      </div>
+
+      <!-- Reactions -->
+      <div class="action-section" style="margin-top:10px;">
+        <div class="action-section-header reaction-hdr">🛡 Reactions</div>
+        <div class="action-list reaction-list" id="b-reactions"></div>
+      </div>
+
+      <!-- Saving Throws -->
+      <div class="card" style="margin-top:10px;">
+        <div class="card-title">Saving Throws</div>
+        <div class="save-grid" id="b-save-grid"></div>
+      </div>
+
+      <!-- Status Effects -->
+      <div class="card" style="margin-top:10px;">
+        <div class="card-title flex justify-between align-center">
+          <span>Status Effects</span>
+          <button class="btn text-xs" id="status-clear-all" title="Clear all">✕ Clear All</button>
+        </div>
+        <div id="status-effects-list" class="status-effects-list"></div>
+        <div class="status-add-row">
+          <select id="status-quick-add" class="status-quick-select">
+            <option value="">Quick add…</option>
+            <option>Blinded</option>
+            <option>Charmed</option>
+            <option>Concentration</option>
+            <option>Deafened</option>
+            <option>Exhaustion 1</option>
+            <option>Exhaustion 2</option>
+            <option>Frightened</option>
+            <option>Grappled</option>
+            <option>Hasted</option>
+            <option>Incapacitated</option>
+            <option>Invisible</option>
+            <option>Paralyzed</option>
+            <option>Petrified</option>
+            <option>Poisoned</option>
+            <option>Prone</option>
+            <option>Restrained</option>
+            <option>Stunned</option>
+            <option>Unconscious</option>
+          </select>
+          <input class="status-custom-input" id="status-custom" type="text" placeholder="Custom…" maxlength="30">
+          <button class="btn status-add-btn" id="status-add-btn">+ Add</button>
+        </div>
+      </div>
+
+    </div><!-- /right col -->
+
+  </div><!-- /battle-main -->
+
+</div><!-- /battle tab -->
+
+<!-- ═══════════════════════════════════════════════ BATTLE QUEUE TAB -->
+<div id="tab-queue" class="tab-panel">
+
+  <div class="queue-header">
+    <span style="font-size:1rem;font-weight:bold;color:var(--text);letter-spacing:1px;">⚡ INITIATIVE ORDER</span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn text-xs" id="queue-sort-btn">↓ Sort by Init</button>
+      <button class="btn text-xs" id="queue-clear-btn" style="border-color:#e74c3c;color:#e74c3c;">✕ Clear All</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div id="queue-list"></div>
+  </div>
+
+  <div class="card" style="margin-top:12px;">
+    <div class="card-title">Add Entry</div>
+    <div class="queue-add-grid">
+      <input class="eq-form-input" id="q-name" placeholder="Name" />
+      <input class="eq-form-input" id="q-init" type="number" placeholder="Initiative" />
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center;flex-wrap:wrap;">
+      <button class="q-type-btn active" data-type="ally">● Ally</button>
+      <button class="q-type-btn" data-type="enemy">● Enemy</button>
+      <span style="margin-left:6px;font-size:0.75rem;color:var(--text3);">HP:</span>
+      <input class="eq-form-input q-hp-input" id="q-hp"    type="number" placeholder="Current (optional)" />
+      <span style="font-size:0.75rem;color:var(--text3);">/</span>
+      <input class="eq-form-input q-hp-input" id="q-hpmax" type="number" placeholder="Max (optional)" />
+    </div>
+    <button class="btn" id="q-add-btn" style="border-color:var(--gold);color:var(--gold-bright);">+ Add to Queue</button>
+
+    <div class="card-title" style="margin-top:14px;">Quick Add Party</div>
+    <div id="queue-quick-add" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ DICE TAB -->
+<div id="tab-dice" class="tab-panel">
+
+  <!-- Sub-tab bar -->
+  <div class="dice-subtab-bar">
+    <button class="dice-subtab-btn active" data-subtab="roller">🎲 Dice Roller</button>
+    <button class="dice-subtab-btn" data-subtab="action">⚔ Action Roller</button>
+  </div>
+
+  <!-- ── DICE ROLLER ── -->
+  <div id="dice-sub-roller" class="dice-subpanel active">
+    <div class="page-cols" style="grid-template-columns:1fr 1fr;gap:14px;align-items:start;">
+
+      <!-- Left: controls -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="card-title">Quick Dice</div>
+          <div class="dice-face-grid" id="dice-face-btns">
+            <button class="dice-face-btn" data-sides="4">d4</button>
+            <button class="dice-face-btn" data-sides="6">d6</button>
+            <button class="dice-face-btn" data-sides="8">d8</button>
+            <button class="dice-face-btn" data-sides="10">d10</button>
+            <button class="dice-face-btn" data-sides="12">d12</button>
+            <button class="dice-face-btn d20-btn" data-sides="20">d20</button>
+            <button class="dice-face-btn" data-sides="100">d100</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Custom Roll</div>
+          <div class="dice-custom-row">
+            <div class="dice-input-group">
+              <label class="dice-lbl">Count</label>
+              <input class="dice-num-input" id="dr-count" type="number" min="1" max="20" value="1">
+            </div>
+            <div class="dice-input-group" style="font-size:1.4rem;color:var(--text3);align-self:flex-end;padding-bottom:4px;">d</div>
+            <div class="dice-input-group">
+              <label class="dice-lbl">Sides</label>
+              <input class="dice-num-input" id="dr-sides" type="number" min="2" max="1000" value="20">
+            </div>
+            <div class="dice-input-group">
+              <label class="dice-lbl">Modifier</label>
+              <input class="dice-num-input" id="dr-mod" type="number" value="0">
+            </div>
+          </div>
+
+          <div class="adv-toggle-row">
+            <button class="adv-btn" id="adv-none" data-adv="none">Normal</button>
+            <button class="adv-btn" id="adv-adv" data-adv="advantage">Advantage</button>
+            <button class="adv-btn" id="adv-dis" data-adv="disadvantage">Disadvantage</button>
+          </div>
+
+          <button class="dice-roll-btn" id="dr-roll-btn">🎲 Roll</button>
+        </div>
+      </div>
+
+      <!-- Right: results + history -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" id="dr-result-card">
+          <div class="card-title">Result</div>
+          <div class="dice-result-display" id="dr-result-big">—</div>
+          <div class="dice-result-breakdown" id="dr-result-break"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title flex justify-between align-center">
+            <span>Roll History</span>
+            <button class="btn text-xs" id="dr-clear-history">Clear</button>
+          </div>
+          <div id="dr-history"></div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /dice-sub-roller -->
+
+  <!-- ── ACTION ROLLER ── -->
+  <div id="dice-sub-action" class="dice-subpanel">
+    <div class="page-cols" style="grid-template-columns:1fr 1fr;gap:14px;align-items:start;">
+
+      <!-- Left: action selector -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="card-title">Select Action</div>
+          <select class="ar-select" id="ar-action-select">
+            <option value="">— choose an action —</option>
+          </select>
+          <div id="ar-action-detail" class="ar-detail hidden"></div>
+        </div>
+
+        <div class="card" id="ar-roll-card" style="display:none;">
+          <div class="card-title">Roll Options</div>
+
+          <div class="adv-toggle-row">
+            <button class="adv-btn active" id="ar-adv-none" data-adv="none">Normal</button>
+            <button class="adv-btn" id="ar-adv-adv" data-adv="advantage">Advantage</button>
+            <button class="adv-btn" id="ar-adv-dis" data-adv="disadvantage">Disadvantage</button>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="dice-roll-btn" id="ar-roll-atk" style="display:none;flex:1;">🎯 Roll Attack</button>
+            <button class="dice-roll-btn" id="ar-roll-dmg" style="display:none;flex:1;background:var(--red-dim);border-color:var(--red);">💥 Roll Damage</button>
+            <button class="dice-roll-btn" id="ar-roll-both" style="display:none;flex:1;background:var(--gold-dim);border-color:var(--gold);color:#000;">⚡ Roll Both</button>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label class="dice-lbl">Compare vs. AC (optional)</label>
+            <input class="dice-num-input" id="ar-vs-ac" type="number" placeholder="e.g. 14" style="width:80px;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: results -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="card-title">Attack Roll</div>
+          <div class="dice-result-display" id="ar-atk-result" style="font-size:2.8rem;">—</div>
+          <div class="dice-result-breakdown" id="ar-atk-break"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Damage Roll</div>
+          <div class="dice-result-display" id="ar-dmg-result" style="font-size:2.8rem;color:var(--red-bright);">—</div>
+          <div class="dice-result-breakdown" id="ar-dmg-break"></div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /dice-sub-action -->
+
+</div><!-- /tab-dice -->
+
+<!-- ═══════════════════════════════════════════════ SPELLS TAB -->
+<div id="tab-spells" class="tab-panel">
+
+  <!-- Header: import / export -->
+  <div class="spells-header">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-icon" id="spells-import-btn">📂 Import Spells</button>
+      <input type="file" accept=".json" id="spells-file-input" style="display:none;">
+      <button class="btn btn-icon" id="spells-export-btn">💾 Export Spells</button>
+      <span class="text-xs text-dim" id="spells-count">0 spells loaded</span>
+    </div>
+  </div>
+
+  <!-- Level sub-tabs -->
+  <div class="spells-level-tabs">
+    <button class="spells-level-btn active" data-level="0">Cantrips</button>
+    <button class="spells-level-btn" data-level="1">1st</button>
+    <button class="spells-level-btn" data-level="2">2nd</button>
+    <button class="spells-level-btn" data-level="3">3rd</button>
+    <button class="spells-level-btn" data-level="4">4th</button>
+    <button class="spells-level-btn" data-level="5">5th</button>
+    <button class="spells-level-btn" data-level="6">6th</button>
+    <button class="spells-level-btn" data-level="7">7th</button>
+    <button class="spells-level-btn" data-level="8">8th</button>
+    <button class="spells-level-btn" data-level="9">9th</button>
+  </div>
+
+  <!-- Spell table rendered here -->
+  <div id="spells-content"></div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ BESTIARY TAB -->
+<div id="tab-bestiary" class="tab-panel">
+  <div class="card" style="text-align:center;padding:60px 20px;">
+    <div style="font-size:3rem;margin-bottom:16px;">🐉</div>
+    <div class="card-title" style="font-size:1.1rem;">Bestiary</div>
+    <div class="text-muted" style="margin-top:8px;">Coming soon — monster manual with stats and abilities.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ DEATH SAVES OVERLAY -->
+<div id="death-overlay" class="hidden">
+  <div class="death-modal">
+    <div class="death-title">☠ UNCONSCIOUS</div>
+    <div class="death-subtitle">Make death saving throws — click dice to toggle</div>
+    <div class="death-label text-green-bright">Successes</div>
+    <div class="death-saves-row" id="death-successes"></div>
+    <div class="death-label text-red-bright" style="margin-top:8px;">Failures</div>
+    <div class="death-saves-row" id="death-failures"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-gold" id="death-stabilize">Stabilize</button>
+      <button class="btn" id="death-reset">Reset</button>
+      <button class="btn" id="death-revive" style="border-color:var(--green);color:var(--green-bright);">Revive (1 HP)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════ STATE
+let C = null; // character data
+
+const STAT_NAMES = ['STR','DEX','CON','INT','WIS','CHA'];
+
+function mod(score) { return Math.floor((score - 10) / 2); }
+function fmtMod(m) { return m >= 0 ? '+' + m : '' + m; }
+
+// ═══════════════════════════════════════════════════════ TABS
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ═══════════════════════════════════════════════════════ THEME
+const themeBtn = document.getElementById('btn-theme');
+themeBtn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  themeBtn.textContent = next === 'dark' ? '🌙' : '☀️';
+});
+
+// ═══════════════════════════════════════════════════════ IMPORT / EXPORT
+document.getElementById('import-file').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      C = JSON.parse(ev.target.result);
+      renderAll();
+    } catch(err) {
+      alert('Invalid JSON file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('btn-export').addEventListener('click', () => {
+  collectFromUI();
+  const blob = new Blob([JSON.stringify(C, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (C.character.name || 'character').replace(/\s+/g, '_') + '.json';
+  a.click();
+});
+
+// ═══════════════════════════════════════════════════════ RENDER ALL
+function renderAll() {
+  renderHeader();
+  renderCharacterTab();
+  renderEquipmentTab();
+  renderBattleTab();
+}
+
+function renderHeader() {
+  const ch = C.character;
+  document.getElementById('header-char').textContent =
+    `${ch.name}  ·  Lvl ${ch.level} ${ch.subclass} ${ch.class}  ·  ${ch.alignment}`;
+}
+
+// ════════════════════════════════════════ CHARACTER TAB
+function renderCharacterTab() {
+  const ch = C.character;
+  const stats = C.stats;
+
+  // identity
+  document.getElementById('c-name').value = ch.name;
+  document.getElementById('c-level').value = ch.level;
+  document.getElementById('c-race').value = ch.race;
+  document.getElementById('c-class').value = ch.class;
+  document.getElementById('c-subclass').value = ch.subclass;
+  document.getElementById('c-background').value = ch.background;
+  document.getElementById('c-alignment').value = ch.alignment;
+  document.getElementById('c-xp-val').value = ch.xp;
+  document.getElementById('c-prof').textContent = fmtMod(C.combat.proficiencyBonus);
+  document.getElementById('c-xp').textContent = `${ch.xp} / ${ch.xpNext} XP`;
+
+  // stat grid
+  const sg = document.getElementById('stat-grid');
+  sg.innerHTML = '';
+  STAT_NAMES.forEach(s => {
+    const score = stats[s];
+    const m = mod(score);
+    sg.innerHTML += `
+      <div class="stat-block" data-tip="${s}\nScore: ${score}\nMod: ${fmtMod(m)}">
+        <div class="stat-name">${s}</div>
+        <input class="stat-score" data-stat="${s}" type="number" value="${score}" min="1" max="30">
+        <div class="stat-mod" id="mod-${s}">${fmtMod(m)}</div>
+      </div>`;
+  });
+  sg.querySelectorAll('.stat-score').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const s = inp.dataset.stat;
+      C.stats[s] = parseInt(inp.value) || 10;
+      document.getElementById('mod-' + s).textContent = fmtMod(mod(C.stats[s]));
+      renderSkills();
+      renderSaves();
+    });
+  });
+
+  renderSkills();
+  renderSaves();
+  renderPassiveAbilities();
+  renderLanguages();
+
+  if (C.notes) document.getElementById('char-notes').value = C.notes;
+}
+
+function renderSaves() {
+  const saves = C.savingThrows;
+  const prof = C.combat.proficiencyBonus;
+  const container = document.getElementById('save-grid');
+  container.innerHTML = '';
+  STAT_NAMES.forEach(s => {
+    const sv = saves[s];
+    const total = mod(C.stats[s]) + (sv.proficient ? prof : 0);
+    container.innerHTML += `
+      <div class="save-item ${sv.proficient ? 'proficient' : ''}">
+        <span class="save-bonus">${fmtMod(total)}</span>
+        <span class="prof-dot ${sv.proficient ? 'proficient' : ''}" title="${sv.proficient ? 'Proficient' : 'Not proficient'}"></span>
+        <span class="text-sm">${s}</span>
+      </div>`;
+  });
+  renderBattleSaves();
+}
+
+function renderSkills() {
+  const skills = C.skills;
+  const prof = C.combat.proficiencyBonus;
+  const container = document.getElementById('skill-list');
+  container.innerHTML = '';
+  const sorted = Object.entries(skills).sort((a, b) => {
+    const ta = mod(C.stats[a[1].stat]) + (a[1].proficient ? prof : 0);
+    const tb = mod(C.stats[b[1].stat]) + (b[1].proficient ? prof : 0);
+    return tb - ta;
+  });
+  sorted.forEach(([name, sk]) => {
+    const statMod = mod(C.stats[sk.stat]);
+    const profPart = sk.proficient ? prof : 0;
+    const total = statMod + profPart;
+    const tip = `${name}\n${sk.stat} mod: ${fmtMod(statMod)}${sk.proficient ? '\nProf: +' + prof : ''}\nTotal: ${fmtMod(total)}`;
+    container.innerHTML += `
+      <div class="skill-row" data-tip="${tip}">
+        <span class="skill-bonus ${total >= 0 ? 'text-gold' : 'text-red'}">${fmtMod(total)}</span>
+        <div class="prof-dot ${sk.proficient ? 'proficient' : ''}"></div>
+        <span class="skill-name">${name}</span>
+        <span class="skill-stat-badge">${sk.stat}</span>
+      </div>`;
+  });
+}
+
+function renderPassiveAbilities() {
+  const container = document.getElementById('passive-list');
+  container.innerHTML = '';
+  (C.passiveAbilities || []).forEach(ab => {
+    container.innerHTML += `
+      <div class="passive-item">
+        <div class="passive-name">${ab.name}</div>
+        <div class="passive-desc">${ab.description}</div>
+      </div>`;
+  });
+}
+
+function renderLanguages() {
+  const container = document.getElementById('lang-list');
+  container.innerHTML = '';
+  (C.languages || []).forEach(lang => {
+    container.innerHTML += `<span class="tag lang">${lang}</span>`;
+  });
+}
+
+// ════════════════════════════════════════ EQUIPMENT TAB
+function renderEquipmentTab() {
+  const eq = C.equipment;
+
+  document.getElementById('eq-gp').value = eq.gold;
+  document.getElementById('eq-sp').value = eq.silver;
+  document.getElementById('eq-cp').value = eq.copper;
+
+  // weapons + armor combined
+  const wContainer = document.getElementById('eq-weapons-list');
+  wContainer.innerHTML = '';
+  (eq.armor || []).forEach((item, idx) => {
+    wContainer.innerHTML += `
+      <div class="equip-item">
+        <span class="equip-icon">🛡</span>
+        <div style="flex:1;">
+          <div class="equip-name">${item.name}</div>
+          <div class="equip-detail">${item.type}</div>
+        </div>
+        ${item.equipped ? '<span class="equip-badge equipped">Equipped</span>' : ''}
+        <button class="eq-del-btn" data-section="armor" data-idx="${idx}" title="Remove">×</button>
+      </div>`;
+  });
+  (eq.weapons || []).forEach((item, idx) => {
+    wContainer.innerHTML += `
+      <div class="equip-item">
+        <span class="equip-icon">⚔</span>
+        <div style="flex:1;">
+          <div class="equip-name">${item.name}</div>
+          <div class="equip-detail">Atk: ${fmtMod(item.attackBonus)} · Dmg: ${item.damage} ${item.damageType}</div>
+        </div>
+        ${item.equipped ? '<span class="equip-badge equipped">Equipped</span>' : ''}
+        <button class="eq-del-btn" data-section="weapons" data-idx="${idx}" title="Remove">×</button>
+      </div>`;
+  });
+  wContainer.querySelectorAll('.eq-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      C.equipment[btn.dataset.section].splice(+btn.dataset.idx, 1);
+      renderEquipmentTab();
+    });
+  });
+
+  // magic items
+  const mContainer = document.getElementById('eq-magic-list');
+  mContainer.innerHTML = '';
+  (eq.magic || []).forEach((item, idx) => {
+    let pipHtml = '';
+    for (let i = 0; i < item.maxCharges; i++) {
+      pipHtml += `<span class="charge-pip ${i < item.charges ? 'filled' : 'empty'}" data-magic="${idx}" data-pip="${i}"></span>`;
+    }
+    mContainer.innerHTML += `
+      <div class="equip-item" style="align-items:flex-start;">
+        <span class="equip-icon">✨</span>
+        <div style="flex:1;">
+          <div class="equip-name">${item.name} <span class="equip-badge magic">Magic</span></div>
+          <div class="equip-detail">${item.description}</div>
+          ${item.condition ? `<div class="equip-detail text-dim text-xs" style="margin-top:2px;">⚠ ${item.condition}</div>` : ''}
+          <div style="margin-top:4px;">${pipHtml}<span class="text-xs text-dim" style="margin-left:4px;">${item.charges}/${item.maxCharges} charges</span></div>
+        </div>
+        <button class="eq-del-btn" data-section="magic" data-idx="${idx}" title="Remove">×</button>
+      </div>`;
+  });
+  mContainer.querySelectorAll('.charge-pip').forEach(pip => {
+    pip.addEventListener('click', () => {
+      const idx = +pip.dataset.magic;
+      const i = +pip.dataset.pip;
+      const item = C.equipment.magic[idx];
+      item.charges = (pip.classList.contains('filled')) ? i : i + 1;
+      renderEquipmentTab();
+      renderBattleTab();
+    });
+  });
+  mContainer.querySelectorAll('.eq-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      C.equipment.magic.splice(+btn.dataset.idx, 1);
+      renderEquipmentTab();
+    });
+  });
+
+  // scrolls
+  const sContainer = document.getElementById('eq-scrolls-list');
+  sContainer.innerHTML = '';
+  (eq.scrolls || []).forEach((item, idx) => {
+    sContainer.innerHTML += `
+      <div class="equip-item">
+        <span class="equip-icon">📜</span>
+        <div style="flex:1;">
+          <div class="equip-name">${item.name}</div>
+          <div class="equip-detail">Level ${item.level} scroll · Qty: ${item.quantity}</div>
+        </div>
+        <button class="eq-del-btn" data-idx="${idx}" title="Remove">×</button>
+      </div>`;
+  });
+  sContainer.querySelectorAll('.eq-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      C.equipment.scrolls.splice(+btn.dataset.idx, 1);
+      renderEquipmentTab();
+    });
+  });
+
+  // consumables
+  const cContainer = document.getElementById('eq-consumables-list');
+  cContainer.innerHTML = '';
+  (eq.consumables || []).forEach((item, idx) => {
+    cContainer.innerHTML += `
+      <div class="equip-item">
+        <span class="equip-icon">🧪</span>
+        <div style="flex:1;">
+          <div class="equip-name">${item.name} <span class="text-dim text-xs">×${item.quantity}</span></div>
+          <div class="equip-detail">${item.description}</div>
+        </div>
+        <button class="eq-del-btn" data-idx="${idx}" title="Remove">×</button>
+      </div>`;
+  });
+  cContainer.querySelectorAll('.eq-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      C.equipment.consumables.splice(+btn.dataset.idx, 1);
+      renderEquipmentTab();
+    });
+  });
+
+  // inventory
+  const iContainer = document.getElementById('eq-inventory-list');
+  iContainer.innerHTML = '';
+  (eq.inventory || []).forEach((item, idx) => {
+    iContainer.innerHTML += `
+      <div class="equip-item">
+        <span class="equip-icon">•</span>
+        <div style="flex:1;">
+          <div class="equip-name">${item.name}${item.notes ? ` <span class="text-dim text-xs">(${item.notes})</span>` : ''}</div>
+        </div>
+        <span class="text-dim text-sm">×${item.quantity}</span>
+        <button class="eq-del-btn" data-idx="${idx}" title="Remove">×</button>
+      </div>`;
+  });
+  iContainer.querySelectorAll('.eq-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      C.equipment.inventory.splice(+btn.dataset.idx, 1);
+      renderEquipmentTab();
+    });
+  });
+}
+
+// ════════════════════════════════════════ BATTLE TAB
+let deathSaves = { successes: 0, failures: 0 };
+
+function renderBattleTab() {
+  const cm = C.combat;
+  const sc = C.spellcasting;
+
+  document.getElementById('b-spell-atk').textContent = fmtMod(sc.spellAttackBonus);
+  document.getElementById('b-spell-dc').textContent = 'DC ' + sc.spellSaveDC;
+  document.getElementById('b-ac').textContent = cm.ac;
+  document.getElementById('b-init').textContent = fmtMod(cm.initiative);
+  document.getElementById('b-speed').textContent = cm.speed + 'ft';
+  document.getElementById('b-passive-perc').textContent = C.passivePerception;
+
+  renderHP();
+  renderInspiration();
+  renderPortent();
+  renderArcaneRecovery();
+  renderBattleSaves();
+  renderSpellSlots();
+  renderCantrips();
+  renderActionLists();
+  renderStatusEffects();
+}
+
+// ── STATUS EFFECTS ──────────────────────────────────────────
+const HARMFUL_FX = new Set(['Blinded','Charmed','Deafened','Exhaustion 1','Exhaustion 2',
+  'Frightened','Grappled','Incapacitated','Paralyzed','Petrified',
+  'Poisoned','Prone','Restrained','Stunned','Unconscious']);
+const BENEFICIAL_FX = new Set(['Hasted','Invisible','Blessed','Inspired','Raging']);
+const CONC_FX = new Set(['Concentration']);
+
+function statusCategory(name) {
+  if (CONC_FX.has(name)) return 'concentration';
+  if (HARMFUL_FX.has(name)) return 'harmful';
+  if (BENEFICIAL_FX.has(name)) return 'beneficial';
+  return 'neutral';
+}
+
+function renderStatusEffects() {
+  if (!C.combat.statusEffects) C.combat.statusEffects = [];
+  const list = document.getElementById('status-effects-list');
+  if (!list) return;
+  const effects = C.combat.statusEffects;
+  if (effects.length === 0) {
+    list.innerHTML = '<span class="status-empty">No active conditions</span>';
+    return;
+  }
+  list.innerHTML = effects.map((fx, i) => {
+    const cat = statusCategory(fx);
+    return `<span class="status-tag ${cat}">
+      ${fx}
+      <button class="status-remove" data-idx="${i}" title="Remove">✕</button>
+    </span>`;
+  }).join('');
+  list.querySelectorAll('.status-remove').forEach(btn => {
+    btn.addEventListener('click', () => {
+      C.combat.statusEffects.splice(+btn.dataset.idx, 1);
+      renderStatusEffects();
+    });
+  });
+}
+
+function addStatusEffect(name) {
+  name = name.trim();
+  if (!name) return;
+  if (!C.combat.statusEffects) C.combat.statusEffects = [];
+  if (!C.combat.statusEffects.includes(name)) {
+    C.combat.statusEffects.push(name);
+    renderStatusEffects();
+  }
+}
+
+// ════════════════════════════════════════ BATTLE QUEUE
+let battleQueue = [];
+
+function bqId() { return Date.now() + '_' + Math.random().toString(36).slice(2); }
+
+function renderBattleQueue() {
+  const container = document.getElementById('queue-list');
+  if (!container) return;
+
+  if (battleQueue.length === 0) {
+    container.innerHTML = '<div class="queue-empty">No entries yet — add from the form below</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+  battleQueue.forEach((entry, idx) => {
+    // HP color & bar
+    const hpPct = (entry.hp !== null && entry.hpMax !== null && entry.hpMax > 0)
+      ? entry.hp / entry.hpMax : null;
+    const hpColor = hpPct === null ? 'var(--text3)'
+      : hpPct >= 0.75 ? 'var(--green-bright)'
+      : hpPct >= 0.50 ? '#c8d400'
+      : hpPct >= 0.25 ? '#e67e22'
+      : '#e74c3c';
+    const hpBarW = hpPct !== null ? Math.round(Math.max(0, Math.min(1, hpPct)) * 100) : 0;
+    const isDanger = hpPct !== null && hpPct < 0.25;
+
+    const row = document.createElement('div');
+    row.className = 'queue-row queue-' + entry.type + (isDanger ? ' hp-danger' : '');
+
+    const initVal  = entry.initiative !== null ? entry.initiative : '';
+    const hpVal    = entry.hp    !== null ? entry.hp    : '';
+    const hpMaxVal = entry.hpMax !== null ? entry.hpMax : '';
+
+    row.innerHTML = `
+      <span class="queue-rank">${idx + 1}</span>
+      <input class="queue-init-input" type="number" value="${initVal}" placeholder="?" title="Initiative"
+        data-qid="${entry.id}" data-field="initiative">
+      <span class="queue-name">${entry.name}</span>
+      <button class="queue-type-toggle ${entry.type}" data-qid="${entry.id}">
+        ${entry.type === 'ally' ? '● Ally' : '● Enemy'}
+      </button>
+      <div class="queue-hp-wrap">
+        <span class="queue-hp-heart" style="color:${hpColor}">❤</span>
+        <input class="queue-hp-cur" type="number" value="${hpVal}" placeholder="?" title="Current HP"
+          data-qid="${entry.id}" data-field="hp" min="0"
+          style="color:${hpColor};${isDanger ? `border-color:${hpColor}` : ''}">
+        <span class="queue-hp-sep">/</span>
+        <input class="queue-hp-max" type="number" value="${hpMaxVal}" placeholder="?" title="Max HP"
+          data-qid="${entry.id}" data-field="hpMax" min="0">
+        <div class="queue-hp-bar">
+          <div class="queue-hp-fill" style="width:${hpBarW}%;background-color:${hpPct !== null ? hpColor : 'transparent'}"></div>
+        </div>
+      </div>
+      <button class="queue-row-del" data-qid="${entry.id}" title="Remove">×</button>`;
+
+    container.appendChild(row);
+  });
+
+  container.querySelectorAll('[data-field]').forEach(input => {
+    input.addEventListener('change', () => {
+      const entry = battleQueue.find(e => e.id === input.dataset.qid);
+      if (!entry) return;
+      entry[input.dataset.field] = input.value === '' ? null : +input.value;
+      // Re-render to update HP color bar when HP values change
+      if (input.dataset.field === 'hp' || input.dataset.field === 'hpMax') {
+        renderBattleQueue();
+      }
+    });
+  });
+
+  container.querySelectorAll('.queue-type-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const entry = battleQueue.find(e => e.id === btn.dataset.qid);
+      if (!entry) return;
+      entry.type = entry.type === 'ally' ? 'enemy' : 'ally';
+      renderBattleQueue();
+    });
+  });
+
+  container.querySelectorAll('.queue-row-del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      battleQueue = battleQueue.filter(e => e.id !== btn.dataset.qid);
+      renderBattleQueue();
+    });
+  });
+}
+
+function bqSort() {
+  battleQueue.sort((a, b) => (b.initiative ?? -Infinity) - (a.initiative ?? -Infinity));
+}
+
+function renderQueueQuickAdd() {
+  const container = document.getElementById('queue-quick-add');
+  if (!container || !C) return;
+  container.innerHTML = '';
+
+  // Main character
+  const mainBtn = document.createElement('button');
+  mainBtn.className = 'btn queue-quick-btn';
+  mainBtn.textContent = `+ ${C.character.name} (${C.combat.hpMax} HP)`;
+  mainBtn.addEventListener('click', () => {
+    battleQueue.push({ id: bqId(), name: C.character.name, type: 'ally',
+      initiative: null, hp: C.combat.hp, hpMax: C.combat.hpMax });
+    bqSort(); renderBattleQueue();
+  });
+  container.appendChild(mainBtn);
+
+  // Companions
+  (C.companions || []).forEach(comp => {
+    const btn = document.createElement('button');
+    btn.className = 'btn queue-quick-btn';
+    btn.textContent = `+ ${comp.name} (${comp.hpMax} HP)`;
+    btn.addEventListener('click', () => {
+      battleQueue.push({ id: bqId(), name: comp.name, type: 'ally',
+        initiative: null, hp: comp.hpMax, hpMax: comp.hpMax });
+      bqSort(); renderBattleQueue();
+    });
+    container.appendChild(btn);
+  });
+}
+
+function initBattleQueue() {
+  document.getElementById('queue-sort-btn').addEventListener('click', () => {
+    bqSort(); renderBattleQueue();
+  });
+
+  document.getElementById('queue-clear-btn').addEventListener('click', () => {
+    if (battleQueue.length === 0 || confirm('Clear all queue entries?')) {
+      battleQueue = []; renderBattleQueue();
+    }
+  });
+
+  let addType = 'ally';
+  document.querySelectorAll('.q-type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      addType = btn.dataset.type;
+      document.querySelectorAll('.q-type-btn').forEach(b =>
+        b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.getElementById('q-add-btn').addEventListener('click', () => {
+    const name = document.getElementById('q-name').value.trim();
+    if (!name) { document.getElementById('q-name').focus(); return; }
+    const initRaw  = document.getElementById('q-init').value;
+    const hpRaw    = document.getElementById('q-hp').value;
+    const hpMaxRaw = document.getElementById('q-hpmax').value;
+
+    battleQueue.push({
+      id: bqId(), name, type: addType,
+      initiative: initRaw  === '' ? null : +initRaw,
+      hp:         hpRaw    === '' ? null : +hpRaw,
+      hpMax:      hpMaxRaw === '' ? null : +hpMaxRaw
+    });
+
+    document.getElementById('q-name').value  = '';
+    document.getElementById('q-init').value  = '';
+    document.getElementById('q-hp').value    = '';
+    document.getElementById('q-hpmax').value = '';
+
+    bqSort(); renderBattleQueue();
+    document.getElementById('q-name').focus();
+  });
+
+  // Allow Enter key in name field to add
+  document.getElementById('q-name').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('q-add-btn').click();
+  });
+
+  renderBattleQueue();
+  renderQueueQuickAdd();
+}
+initBattleQueue();
+
+// ════════════════════════════════════════ EQUIPMENT ADD FORM
+function showEqAddForm(section, cardEl) {
+  const existing = cardEl.querySelector('.eq-add-form');
+  if (existing) { existing.remove(); return; }
+
+  const form = document.createElement('div');
+  form.className = 'eq-add-form';
+
+  let fieldsHtml = '';
+  if (section === 'weapons-armor') {
+    fieldsHtml = `
+      <select class="eq-form-input" id="eq-form-type">
+        <option value="weapon">Weapon</option>
+        <option value="armor">Armor</option>
+      </select>
+      <input class="eq-form-input" id="eq-form-name" placeholder="Name" />
+      <div id="eq-weapon-fields">
+        <input class="eq-form-input" id="eq-form-atk" type="number" placeholder="Attack Bonus" value="0" style="margin-bottom:4px;" />
+        <input class="eq-form-input" id="eq-form-dmg" placeholder="Damage (e.g. 1d6+2)" style="margin-bottom:4px;" />
+        <input class="eq-form-input" id="eq-form-dmgtype" placeholder="Damage Type (e.g. Bludgeoning)" />
+      </div>
+      <div id="eq-armor-fields" style="display:none;">
+        <input class="eq-form-input" id="eq-form-armortype" placeholder="Armor Type (e.g. Light)" style="margin-bottom:4px;" />
+        <input class="eq-form-input" id="eq-form-ac" type="number" placeholder="AC bonus" value="0" />
+      </div>
+      <label style="font-size:0.75rem;color:var(--text2);display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <input type="checkbox" id="eq-form-equipped" checked> Equipped
+      </label>`;
+  } else if (section === 'magic') {
+    fieldsHtml = `
+      <input class="eq-form-input" id="eq-form-name" placeholder="Item Name" />
+      <input class="eq-form-input" id="eq-form-desc" placeholder="Description / Effect" />
+      <input class="eq-form-input" id="eq-form-maxcharges" type="number" placeholder="Max Charges" value="1" min="0" />
+      <input class="eq-form-input" id="eq-form-condition" placeholder="Condition (optional)" />`;
+  } else if (section === 'scrolls') {
+    fieldsHtml = `
+      <input class="eq-form-input" id="eq-form-name" placeholder="Scroll Name" />
+      <input class="eq-form-input" id="eq-form-level" type="number" placeholder="Spell Level" value="1" min="0" max="9" />
+      <input class="eq-form-input" id="eq-form-qty" type="number" placeholder="Quantity" value="1" min="1" />`;
+  } else if (section === 'consumables') {
+    fieldsHtml = `
+      <input class="eq-form-input" id="eq-form-name" placeholder="Item Name" />
+      <input class="eq-form-input" id="eq-form-desc" placeholder="Description / Effect" />
+      <input class="eq-form-input" id="eq-form-qty" type="number" placeholder="Quantity" value="1" min="1" />`;
+  } else if (section === 'inventory') {
+    fieldsHtml = `
+      <input class="eq-form-input" id="eq-form-name" placeholder="Item Name" />
+      <input class="eq-form-input" id="eq-form-qty" type="number" placeholder="Quantity" value="1" min="1" />
+      <input class="eq-form-input" id="eq-form-notes" placeholder="Notes (optional)" />`;
+  }
+
+  form.innerHTML = `
+    <div class="eq-form-fields" style="display:flex;flex-direction:column;gap:5px;">${fieldsHtml}</div>
+    <div class="eq-form-actions">
+      <button class="btn text-xs eq-form-save" style="border-color:var(--green);color:var(--green-bright);">✓ Save</button>
+      <button class="btn text-xs eq-form-cancel">✕ Cancel</button>
+    </div>`;
+
+  cardEl.appendChild(form);
+
+  if (section === 'weapons-armor') {
+    const typeSelect = form.querySelector('#eq-form-type');
+    typeSelect.addEventListener('change', () => {
+      form.querySelector('#eq-weapon-fields').style.display = typeSelect.value === 'weapon' ? '' : 'none';
+      form.querySelector('#eq-armor-fields').style.display  = typeSelect.value === 'armor'  ? '' : 'none';
+    });
+  }
+
+  form.querySelector('.eq-form-cancel').addEventListener('click', () => form.remove());
+  form.querySelector('.eq-form-save').addEventListener('click', () => {
+    const name = (form.querySelector('#eq-form-name') || {}).value?.trim();
+    if (!name) return;
+
+    if (section === 'weapons-armor') {
+      const type    = form.querySelector('#eq-form-type').value;
+      const equipped = form.querySelector('#eq-form-equipped').checked;
+      if (type === 'weapon') {
+        C.equipment.weapons.push({
+          name,
+          attackBonus: +form.querySelector('#eq-form-atk').value || 0,
+          damage:      form.querySelector('#eq-form-dmg').value || '1d6',
+          damageType:  form.querySelector('#eq-form-dmgtype').value || 'Bludgeoning',
+          equipped,
+          notes: ''
+        });
+      } else {
+        C.equipment.armor.push({
+          name,
+          type:    form.querySelector('#eq-form-armortype').value || 'Clothing',
+          ac:      +form.querySelector('#eq-form-ac').value || 0,
+          equipped
+        });
+      }
+    } else if (section === 'magic') {
+      const maxCharges = +form.querySelector('#eq-form-maxcharges').value || 1;
+      C.equipment.magic.push({
+        name,
+        description: form.querySelector('#eq-form-desc').value || '',
+        charges:     maxCharges,
+        maxCharges,
+        condition:   form.querySelector('#eq-form-condition').value || ''
+      });
+    } else if (section === 'scrolls') {
+      C.equipment.scrolls.push({
+        name,
+        level:    +form.querySelector('#eq-form-level').value || 1,
+        quantity: +form.querySelector('#eq-form-qty').value  || 1
+      });
+    } else if (section === 'consumables') {
+      C.equipment.consumables.push({
+        name,
+        description: form.querySelector('#eq-form-desc').value || '',
+        quantity:    +form.querySelector('#eq-form-qty').value || 1
+      });
+    } else if (section === 'inventory') {
+      const entry = {
+        name,
+        quantity: +form.querySelector('#eq-form-qty').value || 1
+      };
+      const notes = form.querySelector('#eq-form-notes').value.trim();
+      if (notes) entry.notes = notes;
+      C.equipment.inventory.push(entry);
+    }
+
+    renderEquipmentTab();
+  });
+}
+
+// Status effect event wiring (runs once after DOM ready)
+function initStatusEffects() {
+  const quickSel = document.getElementById('status-quick-add');
+  const customInp = document.getElementById('status-custom');
+  const addBtn    = document.getElementById('status-add-btn');
+  const clearBtn  = document.getElementById('status-clear-all');
+
+  quickSel.addEventListener('change', () => {
+    if (quickSel.value) { addStatusEffect(quickSel.value); quickSel.value = ''; }
+  });
+  addBtn.addEventListener('click', () => {
+    const val = customInp.value || quickSel.value;
+    addStatusEffect(val);
+    customInp.value = '';
+    quickSel.value = '';
+  });
+  customInp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { addStatusEffect(customInp.value); customInp.value = ''; }
+  });
+  clearBtn.addEventListener('click', () => {
+    if (C.combat.statusEffects && C.combat.statusEffects.length) {
+      if (confirm('Clear all status effects?')) {
+        C.combat.statusEffects = [];
+        renderStatusEffects();
+      }
+    }
+  });
+}
+initStatusEffects();
+
+function renderHP() {
+  const cm = C.combat;
+  const cur = cm.hp;
+  const max = cm.hpMax;
+  const tmp = cm.hpTemp || 0;
+  const pct = Math.max(0, Math.min(1, cur / max));
+
+  const curEl = document.getElementById('hp-current-text');
+  document.getElementById('hp-max-text').textContent = max;
+  curEl.textContent = cur;
+
+  // temp HP badge
+  const badge = document.getElementById('hp-temp-badge');
+  if (tmp > 0) {
+    badge.textContent = '+' + tmp + ' tmp';
+    badge.classList.remove('hidden');
+    document.getElementById('hp-temp-row').style.display = 'block';
+    document.getElementById('hp-temp-text').textContent = tmp;
+  } else {
+    badge.classList.add('hidden');
+    document.getElementById('hp-temp-row').style.display = 'none';
+  }
+
+  // colour by health %
+  curEl.className = 'hp-current';
+  if (cur === 0 || pct < 0.35) curEl.classList.add('critical');
+  else if (pct < 0.6) curEl.classList.add('wounded');
+
+  const bar = document.getElementById('hp-bar');
+  bar.style.width = (pct * 100) + '%';
+  bar.style.background = pct > 0.6 ? 'var(--green)' : pct > 0.3 ? 'var(--orange)' : 'var(--red)';
+
+  // death saves overlay
+  if (cur <= 0) {
+    document.getElementById('death-overlay').classList.remove('hidden');
+    renderDeathSaves();
+  } else {
+    document.getElementById('death-overlay').classList.add('hidden');
+  }
+}
+
+function renderInspiration() {
+  const val = C.spellcasting.inspiration || 0;
+  const inp = document.getElementById('insp-count');
+  const die = document.getElementById('insp-die');
+  inp.value = val;
+  if (val === 0) { die.classList.add('zero'); inp.classList.add('zero'); }
+  else { die.classList.remove('zero'); inp.classList.remove('zero'); }
+}
+
+function migratePortent() {
+  // Normalise portent to [{value, used, usedValue}] objects
+  if (!C.spellcasting.portent) { C.spellcasting.portent = []; return; }
+  C.spellcasting.portent = C.spellcasting.portent.map(p => {
+    if (p === null) return { value: null, used: true, usedValue: null };
+    if (typeof p === 'number') return { value: p, used: false, usedValue: null };
+    return p; // already migrated
+  });
+}
+
+function renderPortent() {
+  migratePortent();
+  const container = document.getElementById('portent-dice');
+  const portent = C.spellcasting.portent || [];
+  container.innerHTML = '';
+  portent.forEach((p, idx) => {
+    const used = p.used;
+    const displayVal = used ? (p.usedValue ?? p.value ?? '?') : (p.value ?? '?');
+    container.innerHTML += `
+      <div class="portent-die ${used ? 'used' : ''}"
+           title="${used ? 'Double-click to restore' : 'Click die to mark used · edit number to change value'}">
+        ${used ? '<span class="portent-used-mark">✕</span>' : ''}
+        <input class="portent-val-input ${used ? 'used-val' : ''}"
+               data-pidx="${idx}" type="number" min="1" max="20"
+               value="${displayVal}" ${used ? 'disabled' : ''}>
+        <span class="portent-die-lbl">${used ? 'USED' : 'PORTENT'}</span>
+      </div>`;
+  });
+
+  container.querySelectorAll('.portent-die').forEach((die, idx) => {
+    // double-click restores
+    die.addEventListener('dblclick', () => {
+      const p = C.spellcasting.portent[idx];
+      const restore = p.usedValue ?? p.value;
+      C.spellcasting.portent[idx] = { value: restore, used: false, usedValue: null };
+      renderPortent();
+    });
+    // change value via input
+    const inp = die.querySelector('.portent-val-input');
+    if (inp && !inp.disabled) {
+      inp.addEventListener('change', () => {
+        const v = parseInt(inp.value);
+        if (v >= 1 && v <= 20) C.spellcasting.portent[idx].value = v;
+      });
+    }
+    // single click to mark used
+    if (!C.spellcasting.portent[idx].used) {
+      die.addEventListener('click', e => {
+        if (e.target.tagName === 'INPUT') return;
+        const p = C.spellcasting.portent[idx];
+        if (confirm(`Use portent die ${p.value}?`)) {
+          C.spellcasting.portent[idx] = { value: null, used: true, usedValue: p.value };
+          renderPortent();
+        }
+      });
+    }
+  });
+}
+
+function renderArcaneRecovery() {
+  const ar = C.spellcasting.arcaneRecovery;
+  const container = document.getElementById('arcane-recovery-row');
+  container.innerHTML = '';
+  for (let i = 0; i < ar.maxUses; i++) {
+    const filled = !ar.used;
+    container.innerHTML += `<div class="arcane-pip ${filled ? 'filled' : ''}" data-ar="${i}" title="${filled ? 'Available (click to use)' : 'Used (click to restore)'}"></div>`;
+  }
+  container.querySelectorAll('.arcane-pip').forEach(pip => {
+    pip.addEventListener('click', () => {
+      C.spellcasting.arcaneRecovery.used = !C.spellcasting.arcaneRecovery.used;
+      renderArcaneRecovery();
+    });
+  });
+}
+
+function renderBattleSaves() {
+  const saves = C.savingThrows;
+  const prof = C.combat.proficiencyBonus;
+  const container = document.getElementById('b-save-grid');
+  if (!container) return;
+  container.innerHTML = '';
+  STAT_NAMES.forEach(s => {
+    const sv = saves[s];
+    const total = mod(C.stats[s]) + (sv.proficient ? prof : 0);
+    container.innerHTML += `
+      <div class="save-item ${sv.proficient ? 'proficient' : ''}">
+        <span class="save-bonus">${fmtMod(total)}</span>
+        <div class="prof-dot ${sv.proficient ? 'proficient' : ''}"></div>
+        <span class="text-xs">${s}</span>
+      </div>`;
+  });
+}
+
+function renderSpellSlots() {
+  const slots = C.spellcasting.spellSlots;
+  const container = document.getElementById('b-spell-slots');
+  container.innerHTML = '';
+  Object.entries(slots).forEach(([lvl, s]) => {
+    let pipHtml = '';
+    for (let i = 0; i < s.max; i++) {
+      pipHtml += `<div class="pip ${i < s.current ? 'filled' : ''}" data-slvl="${lvl}" data-sidx="${i}"></div>`;
+    }
+    const ordinals = ['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th'];
+    container.innerHTML += `
+      <div class="spell-slot-group">
+        <div class="spell-slot-level">${ordinals[lvl] || lvl+'th'} Level</div>
+        <div class="spell-slot-pips">${pipHtml}</div>
+        <div class="text-xs text-muted" style="margin-top:4px;">${s.current}/${s.max}</div>
+      </div>`;
+  });
+  container.querySelectorAll('.pip').forEach(pip => {
+    pip.addEventListener('click', () => {
+      const lvl = pip.dataset.slvl;
+      const idx = +pip.dataset.sidx;
+      const slot = C.spellcasting.spellSlots[lvl];
+      slot.current = pip.classList.contains('filled') ? idx : idx + 1;
+      renderSpellSlots();
+    });
+  });
+}
+
+function renderCantrips() {
+  const container = document.getElementById('b-cantrips');
+  const cantrips = C.spellcasting.knownCantrips || [];
+  container.innerHTML = '';
+  cantrips.forEach(c => {
+    container.innerHTML += `<span class="tag" style="border-color:var(--gold-dim);color:var(--gold);">✦ ${c}</span>`;
+  });
+}
+
+function renderActionLists() {
+  const acts = C.actions;
+  renderActionSection('b-actions', acts.actions || []);
+  renderActionSection('b-bonus', acts.bonusActions || []);
+  renderActionSection('b-reactions', acts.reactions || []);
+}
+
+function renderActionSection(containerId, items) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  items.forEach(item => {
+    const isWeapon = item.type && item.type.toLowerCase().includes('weapon');
+    const isSpell = item.type && item.type.toLowerCase().includes('spell');
+    const isCantrip = item.type && item.type.toLowerCase().includes('cantrip');
+    let icon = '•';
+    if (isWeapon) icon = '⚔';
+    else if (isCantrip) icon = '✦';
+    else if (isSpell) icon = '✨';
+    else if (item.type && item.type.includes('Scroll')) icon = '📜';
+    else if (item.type && item.type.includes('Magic Item')) icon = '🔮';
+    else if (item.name === 'Dash') icon = '💨';
+
+    const atkStr = item.attackBonus !== undefined ? `<span class="text-xs" style="color:var(--orange-bright);">Atk ${fmtMod(item.attackBonus)}</span>` : '';
+    const dmgStr = item.damage ? `<span class="action-item-dmg">${item.damage}${item.damageType ? ' <span class="text-xs text-dim">'+item.damageType+'</span>' : ''}</span>` : '';
+
+    container.innerHTML += `
+      <div class="action-item">
+        <span class="action-icon">${icon}</span>
+        <div style="flex:1;min-width:0;">
+          <div class="flex align-center gap-6" style="flex-wrap:wrap;">
+            <span class="action-item-name">${item.name}</span>
+            <span class="action-item-type">${item.type || ''}</span>
+          </div>
+          ${item.notes ? `<div class="action-item-notes">${item.notes}</div>` : ''}
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          ${atkStr}
+          ${dmgStr}
+        </div>
+      </div>`;
+  });
+}
+
+// ════════════════════════════════════════ DEATH SAVES
+function renderDeathSaves() {
+  const sc = document.getElementById('death-successes');
+  const fc = document.getElementById('death-failures');
+  sc.innerHTML = '';
+  fc.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const s = deathSaves.successes > i;
+    sc.innerHTML += `<div class="death-die ${s ? 'success' : ''}" data-type="s" data-idx="${i}">${s ? '✔' : '○'}</div>`;
+  }
+  for (let i = 0; i < 3; i++) {
+    const f = deathSaves.failures > i;
+    fc.innerHTML += `<div class="death-die ${f ? 'failure' : ''}" data-type="f" data-idx="${i}">${f ? '✖' : '○'}</div>`;
+  }
+  document.querySelectorAll('#death-successes .death-die, #death-failures .death-die').forEach(die => {
+    die.addEventListener('click', () => {
+      const t = die.dataset.type;
+      const idx = +die.dataset.idx;
+      if (t === 's') deathSaves.successes = (deathSaves.successes > idx) ? idx : idx + 1;
+      else deathSaves.failures = (deathSaves.failures > idx) ? idx : idx + 1;
+      if (deathSaves.successes >= 3) { alert('Stabilized! (3 successes)'); resetDeathSaves(); }
+      if (deathSaves.failures >= 3) { alert('Character dead! (3 failures)'); }
+      renderDeathSaves();
+    });
+  });
+}
+
+function resetDeathSaves() {
+  deathSaves = { successes: 0, failures: 0 };
+}
+
+document.getElementById('death-stabilize').addEventListener('click', () => {
+  resetDeathSaves();
+  document.getElementById('death-overlay').classList.add('hidden');
+});
+document.getElementById('death-reset').addEventListener('click', () => {
+  resetDeathSaves();
+  renderDeathSaves();
+});
+document.getElementById('death-revive').addEventListener('click', () => {
+  C.combat.hp = 1;
+  resetDeathSaves();
+  renderHP();
+});
+
+// ════════════════════════════════════════ HP CONTROLS
+document.getElementById('hp-minus').addEventListener('click', () => {
+  const delta = parseInt(document.getElementById('hp-delta').value) || 0;
+  let hp = C.combat.hp;
+  let tmp = C.combat.hpTemp || 0;
+  // damage hits temp first
+  if (tmp > 0) {
+    const absorbed = Math.min(tmp, delta);
+    tmp -= absorbed;
+    hp -= (delta - absorbed);
+  } else {
+    hp -= delta;
+  }
+  C.combat.hp = Math.max(0, hp);
+  C.combat.hpTemp = Math.max(0, tmp);
+  renderHP();
+});
+document.getElementById('hp-plus').addEventListener('click', () => {
+  const delta = parseInt(document.getElementById('hp-delta').value) || 0;
+  C.combat.hp = Math.min(C.combat.hpMax, C.combat.hp + delta);
+  renderHP();
+});
+document.getElementById('hp-temp-btn').addEventListener('click', () => {
+  const v = parseInt(prompt('Temp HP amount?', C.combat.hpTemp || 0));
+  if (!isNaN(v)) { C.combat.hpTemp = Math.max(0, v); renderHP(); }
+});
+document.getElementById('hp-max-btn').addEventListener('click', () => {
+  const v = parseInt(prompt('New max HP?', C.combat.hpMax));
+  if (!isNaN(v)) { C.combat.hpMax = v; renderHP(); }
+});
+document.getElementById('hp-heal-btn').addEventListener('click', () => {
+  C.combat.hp = C.combat.hpMax;
+  renderHP();
+});
+
+// inspiration live
+document.getElementById('insp-count').addEventListener('input', e => {
+  C.spellcasting.inspiration = parseInt(e.target.value) || 0;
+  renderInspiration();
+});
+
+// ════════════════════════════════════════ COLLECT FROM UI
+function collectFromUI() {
+  C.character.name = document.getElementById('c-name').value;
+  C.character.level = parseInt(document.getElementById('c-level').value) || 1;
+  C.character.race = document.getElementById('c-race').value;
+  C.character.class = document.getElementById('c-class').value;
+  C.character.subclass = document.getElementById('c-subclass').value;
+  C.character.background = document.getElementById('c-background').value;
+  C.character.alignment = document.getElementById('c-alignment').value;
+  C.character.xp = parseInt(document.getElementById('c-xp-val').value) || 0;
+  C.notes = document.getElementById('char-notes').value;
+  C.equipment.gold = parseInt(document.getElementById('eq-gp').value) || 0;
+  C.equipment.silver = parseInt(document.getElementById('eq-sp').value) || 0;
+  C.equipment.copper = parseInt(document.getElementById('eq-cp').value) || 0;
+}
+
+// ════════════════════════════════════════ LOAD DEFAULT
+async function loadDefault() {
+  try {
+    const res = await fetch('character.json');
+    C = await res.json();
+  } catch {
+    C = getEmptyCharacter();
+  }
+  renderAll();
+}
+
+function getEmptyCharacter() {
+  return {
+    character: { name: 'New Wizard', level: 1, race: 'Human', class: 'Wizard', subclass: '', background: '', alignment: 'Neutral', xp: 0, xpNext: 300 },
+    stats: { STR:10, DEX:10, CON:10, INT:16, WIS:10, CHA:10 },
+    combat: { hp:6, hpMax:6, hpTemp:0, ac:10, initiative:0, speed:30, proficiencyBonus:2, deathSaves:{successes:0,failures:0} },
+    spellcasting: { spellAttackBonus:5, spellSaveDC:13, arcaneRecovery:{used:false,uses:1,maxUses:1}, portent:[null,null], inspiration:0, spellSlots:{"1":{current:2,max:2}}, preparedSpells:[], knownCantrips:[] },
+    savingThrows: { STR:{proficient:false,bonus:0}, DEX:{proficient:false,bonus:0}, CON:{proficient:false,bonus:0}, INT:{proficient:true,bonus:3}, WIS:{proficient:true,bonus:2}, CHA:{proficient:false,bonus:0} },
+    skills: { Arcana:{stat:'INT',proficient:true,bonus:5}, History:{stat:'INT',proficient:false,bonus:3} },
+    passivePerception: 10, languages: ['Common'],
+    passiveAbilities: [],
+    equipment: { armor:[], weapons:[], magic:[], scrolls:[], consumables:[], inventory:[], gold:0, silver:0, copper:0 },
+    actions: { actions:[], bonusActions:[], reactions:[] },
+    companions: [],
+    notes: ''
+  };
+}
+
+loadDefault();
+
+// ════════════════════════════════════════ SPELLS WIKI
+let spellsData = [];
+let currentSpellLevel = 0;
+let expandedSpell = null;
+
+const SPELL_LEVEL_NAMES = [
+  'Cantrips','1st Level','2nd Level','3rd Level','4th Level',
+  '5th Level','6th Level','7th Level','8th Level','9th Level'
+];
+
+function renderSpellsTab() {
+  const container = document.getElementById('spells-content');
+  if (!container) return;
+
+  const countEl = document.getElementById('spells-count');
+  if (countEl) countEl.textContent = spellsData.length + (spellsData.length === 1 ? ' spell' : ' spells') + ' loaded';
+
+  if (spellsData.length === 0) {
+    container.innerHTML = `<div class="spells-empty">No spells loaded yet.<br>Use <strong>Import Spells</strong> above to load a spells.json file.</div>`;
+    return;
+  }
+
+  const levelSpells = spellsData
+    .filter(s => s.level === currentSpellLevel)
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  if (levelSpells.length === 0) {
+    container.innerHTML = `<div class="spells-empty">No ${SPELL_LEVEL_NAMES[currentSpellLevel]} in your library.</div>`;
+    return;
+  }
+
+  let rows = '';
+  levelSpells.forEach(spell => {
+    const isExp = expandedSpell === spell.name;
+    const schoolClass = 'school-' + spell.school.toLowerCase().replace(/\s+/g, '-');
+    const tags = (spell.concentration ? '<span class="spell-tag conc">C</span>' : '')
+               + (spell.ritual        ? '<span class="spell-tag ritual">R</span>' : '');
+
+    rows += `
+      <tr class="spell-row${isExp ? ' expanded' : ''}" data-spell="${spell.name.replace(/"/g, '&quot;')}">
+        <td class="spell-name-cell">
+          <span class="spell-expand-arrow">${isExp ? '▼' : '▶'}</span>
+          <span class="spell-name">${spell.name}${tags}</span>
+        </td>
+        <td><span class="school-badge ${schoolClass}">${spell.school}</span></td>
+        <td>${spell.castingTime}</td>
+        <td>${spell.range}</td>
+        <td>${spell.duration}</td>
+        <td>${spell.components}</td>
+      </tr>`;
+
+    if (isExp) {
+      rows += `
+        <tr class="spell-detail-row">
+          <td colspan="6">
+            <div class="spell-detail-inner">
+              <div class="spell-detail-meta">
+                <div class="spell-meta-item">
+                  <div class="spell-meta-lbl">Casting Time</div>
+                  <div class="spell-meta-val">${spell.castingTime}</div>
+                </div>
+                <div class="spell-meta-item">
+                  <div class="spell-meta-lbl">Range</div>
+                  <div class="spell-meta-val">${spell.range}</div>
+                </div>
+                <div class="spell-meta-item">
+                  <div class="spell-meta-lbl">Components</div>
+                  <div class="spell-meta-val">${spell.components}</div>
+                </div>
+                <div class="spell-meta-item">
+                  <div class="spell-meta-lbl">Duration</div>
+                  <div class="spell-meta-val">${spell.duration}</div>
+                </div>
+              </div>
+              <div class="spell-desc">${spell.description}</div>
+              ${spell.higherLevels ? `<div class="spell-higher"><strong>At Higher Levels.</strong> ${spell.higherLevels}</div>` : ''}
+              ${spell.spellLists && spell.spellLists.length ? `<div class="spell-lists"><strong>Spell Lists.</strong> ${spell.spellLists.join(', ')}</div>` : ''}
+            </div>
+          </td>
+        </tr>`;
+    }
+  });
+
+  container.innerHTML = `
+    <div class="spells-table-wrap">
+      <table class="spells-table">
+        <thead>
+          <tr>
+            <th>Spell Name</th>
+            <th>School</th>
+            <th>Casting Time</th>
+            <th>Range</th>
+            <th>Duration</th>
+            <th>Components</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+
+  container.querySelectorAll('.spell-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const name = row.dataset.spell;
+      expandedSpell = (expandedSpell === name) ? null : name;
+      renderSpellsTab();
+    });
+  });
+}
+
+function initSpellsTab() {
+  // Level sub-tab switching
+  document.querySelectorAll('.spells-level-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentSpellLevel = +btn.dataset.level;
+      expandedSpell = null;
+      document.querySelectorAll('.spells-level-btn').forEach(b =>
+        b.classList.toggle('active', b === btn));
+      renderSpellsTab();
+    });
+  });
+
+  // Import — uses its own file input, independent of character import
+  document.getElementById('spells-import-btn').addEventListener('click', () => {
+    document.getElementById('spells-file-input').click();
+  });
+  document.getElementById('spells-file-input').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!Array.isArray(data)) throw new Error('spells.json must be a JSON array');
+        spellsData = data;
+        expandedSpell = null;
+        renderSpellsTab();
+      } catch(err) {
+        alert('Invalid spells JSON: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // Export — separate download, does not touch character.json
+  document.getElementById('spells-export-btn').addEventListener('click', () => {
+    if (spellsData.length === 0) { alert('No spells to export.'); return; }
+    const blob = new Blob([JSON.stringify(spellsData, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'spells.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  renderSpellsTab();
+}
+initSpellsTab();
+
+// ════════════════════════════════════════ DICE TAB
+
+// ── sub-tab switching
+document.querySelectorAll('.dice-subtab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.dice-subtab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.dice-subpanel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('dice-sub-' + btn.dataset.subtab).classList.add('active');
+  });
+});
+
+// ── core dice helpers
+function rollOne(sides) { return Math.floor(Math.random() * sides) + 1; }
+
+function parseDamageStr(str) {
+  if (!str) return null;
+  const m = str.match(/^(\d+)d(\d+)([+-]\d+)?/i);
+  if (!m) return null;
+  return { count: parseInt(m[1]), sides: parseInt(m[2]), mod: parseInt(m[3] || 0) };
+}
+
+function rollDiceSet(count, sides, mod, adv) {
+  let rolls = [];
+  if (sides === 20 && adv !== 'none') {
+    const a = rollOne(20), b = rollOne(20);
+    rolls = adv === 'advantage' ? [Math.max(a,b), Math.min(a,b)] : [Math.min(a,b), Math.max(a,b)];
+  } else {
+    for (let i = 0; i < count; i++) rolls.push(rollOne(sides));
+  }
+  const base = (sides === 20 && adv !== 'none') ? rolls[0] : rolls.reduce((a,b) => a+b, 0);
+  return { rolls, base, total: base + mod, mod };
+}
+
+function formatRollBreakdown(result, count, sides, mod, adv) {
+  const rollStr = result.rolls.map((r, i) => {
+    const dim = sides === 20 && adv !== 'none' && i > 0;
+    return dim ? `<span style="color:var(--text3);">(${r})</span>` : r;
+  }).join(' + ');
+  const modStr = mod !== 0 ? (mod > 0 ? ` + ${mod}` : ` − ${Math.abs(mod)}`) : '';
+  const advStr = adv !== 'none' ? ` <span style="color:${adv==='advantage'?'var(--green-bright)':'var(--red-bright)'}">[${adv}]</span>` : '';
+  return `[${rollStr}]${modStr}${advStr}`;
+}
+
+// ── roll history
+let rollHistory = [];
+
+function addHistory(label, result, count, sides, mod, adv) {
+  rollHistory.unshift({ label, result, count, sides, mod, adv, ts: Date.now() });
+  if (rollHistory.length > 15) rollHistory.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = document.getElementById('dr-history');
+  if (!el) return;
+  if (rollHistory.length === 0) { el.innerHTML = '<div class="text-dim text-xs" style="padding:6px;">No rolls yet.</div>'; return; }
+  el.innerHTML = rollHistory.map(h => {
+    const isCrit = h.sides === 20 && h.result.rolls[0] === 20;
+    const isFumble = h.sides === 20 && h.result.rolls[0] === 1;
+    const badge = isCrit ? '<span class="history-crit">★ CRIT</span>' : isFumble ? '<span class="history-fumble">✖ FUMBLE</span>' : '';
+    const rollsStr = h.result.rolls.map((r,i) => (h.sides===20 && h.adv!=='none' && i>0) ? `(${r})` : r).join('+');
+    const modStr = h.mod !== 0 ? (h.mod>0?'+':'')+h.mod : '';
+    return `<div class="history-item">
+      <span class="history-die">${h.count}d${h.sides}${modStr}</span>
+      <span class="history-rolls">[${rollsStr}]</span>
+      ${badge}
+      <span class="history-total">${fmtMod(h.result.total).replace('+','')}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── Dice Roller UI
+let drAdv = 'none';
+
+document.querySelectorAll('#adv-none, #adv-adv, #adv-dis').forEach(btn => {
+  btn.addEventListener('click', () => {
+    drAdv = btn.dataset.adv;
+    document.querySelectorAll('#adv-none, #adv-adv, #adv-dis').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+document.getElementById('adv-none').classList.add('active');
+
+function doCustomRoll() {
+  const count = parseInt(document.getElementById('dr-count').value) || 1;
+  const sides = parseInt(document.getElementById('dr-sides').value) || 20;
+  const modVal = parseInt(document.getElementById('dr-mod').value) || 0;
+  const result = rollDiceSet(count, sides, modVal, drAdv);
+
+  const isCrit = sides === 20 && result.rolls[0] === 20;
+  const isFumble = sides === 20 && result.rolls[0] === 1;
+
+  const bigEl = document.getElementById('dr-result-big');
+  bigEl.textContent = result.total;
+  bigEl.className = 'dice-result-display' + (isCrit ? ' crit' : isFumble ? ' fumble' : '');
+
+  const breakEl = document.getElementById('dr-result-break');
+  let extra = isCrit ? ' ★ CRITICAL HIT!' : isFumble ? ' ✖ FUMBLE!' : '';
+  breakEl.innerHTML = formatRollBreakdown(result, count, sides, modVal, drAdv) + (extra ? `<div style="font-size:0.9rem;font-weight:bold;">${extra}</div>` : '');
+
+  addHistory(`${count}d${sides}`, result, count, sides, modVal, drAdv);
+
+  // shake animation on button
+  const btn = document.getElementById('dr-roll-btn');
+  btn.classList.add('rolling');
+  setTimeout(() => btn.classList.remove('rolling'), 350);
+}
+
+document.getElementById('dr-roll-btn').addEventListener('click', doCustomRoll);
+
+// quick face buttons
+document.querySelectorAll('.dice-face-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const sides = parseInt(btn.dataset.sides);
+    document.getElementById('dr-sides').value = sides;
+    document.getElementById('dr-count').value = 1;
+    doCustomRoll();
+    btn.classList.add('rolling');
+    setTimeout(() => btn.classList.remove('rolling'), 350);
+  });
+});
+
+document.getElementById('dr-clear-history').addEventListener('click', () => {
+  rollHistory = [];
+  renderHistory();
+});
+
+// ── Action Roller UI
+let arAdv = 'none';
+let arCurrentAction = null;
+
+document.querySelectorAll('#ar-adv-none, #ar-adv-adv, #ar-adv-dis').forEach(btn => {
+  btn.addEventListener('click', () => {
+    arAdv = btn.dataset.adv;
+    document.querySelectorAll('#ar-adv-none, #ar-adv-adv, #ar-adv-dis').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+document.getElementById('ar-adv-none').classList.add('active');
+
+function populateActionSelect() {
+  if (!C) return;
+  const sel = document.getElementById('ar-action-select');
+  sel.innerHTML = '<option value="">— choose an action —</option>';
+  const groups = [
+    { label: '⚔ Actions', items: C.actions.actions || [], prefix: 'a' },
+    { label: '⚡ Bonus Actions', items: C.actions.bonusActions || [], prefix: 'b' },
+    { label: '🛡 Reactions', items: C.actions.reactions || [], prefix: 'r' },
+  ];
+  groups.forEach(g => {
+    if (!g.items.length) return;
+    const og = document.createElement('optgroup');
+    og.label = g.label;
+    g.items.forEach((item, i) => {
+      const opt = document.createElement('option');
+      opt.value = g.prefix + i;
+      opt.textContent = item.name;
+      og.appendChild(opt);
+    });
+    sel.appendChild(og);
+  });
+}
+
+function getAllActions() {
+  if (!C) return [];
+  return [
+    ...(C.actions.actions || []).map((x,i) => ({...x, _key:'a'+i})),
+    ...(C.actions.bonusActions || []).map((x,i) => ({...x, _key:'b'+i})),
+    ...(C.actions.reactions || []).map((x,i) => ({...x, _key:'r'+i})),
+  ];
+}
+
+document.getElementById('ar-action-select').addEventListener('change', e => {
+  const key = e.target.value;
+  const all = getAllActions();
+  arCurrentAction = all.find(a => a._key === key) || null;
+
+  const detailEl = document.getElementById('ar-action-detail');
+  const rollCard = document.getElementById('ar-roll-card');
+  const atkBtn = document.getElementById('ar-roll-atk');
+  const dmgBtn = document.getElementById('ar-roll-dmg');
+  const bothBtn = document.getElementById('ar-roll-both');
+
+  // reset results
+  document.getElementById('ar-atk-result').textContent = '—';
+  document.getElementById('ar-atk-result').className = 'dice-result-display';
+  document.getElementById('ar-atk-break').innerHTML = '';
+  document.getElementById('ar-dmg-result').textContent = '—';
+  document.getElementById('ar-dmg-break').innerHTML = '';
+
+  if (!arCurrentAction) {
+    detailEl.classList.add('hidden');
+    rollCard.style.display = 'none';
+    return;
+  }
+
+  const a = arCurrentAction;
+  const hasAtk = a.attackBonus !== undefined;
+  const hasDmg = a.damage && parseDamageStr(a.damage);
+
+  // build detail card
+  let html = `<div class="ar-detail-name">${a.name}</div>`;
+  if (a.type) html += `<div class="ar-detail-row"><span class="ar-detail-lbl">Type</span><span class="ar-detail-val text-muted">${a.type}</span></div>`;
+  if (hasAtk) html += `<div class="ar-detail-row"><span class="ar-detail-lbl">Attack Bonus</span><span class="ar-detail-val text-gold">${fmtMod(a.attackBonus)}</span></div>`;
+  if (a.damage) html += `<div class="ar-detail-row"><span class="ar-detail-lbl">Damage</span><span class="ar-detail-val text-gold">${a.damage}${a.damageType && a.damageType !== '—' ? ' <span class="text-muted text-xs">'+a.damageType+'</span>' : ''}</span></div>`;
+  if (a.notes) html += `<div class="ar-detail-row" style="margin-top:6px;"><span class="ar-detail-val text-dim text-xs">${a.notes}</span></div>`;
+  detailEl.innerHTML = html;
+  detailEl.classList.remove('hidden');
+
+  rollCard.style.display = 'block';
+  atkBtn.style.display = hasAtk ? 'block' : 'none';
+  dmgBtn.style.display = hasDmg ? 'block' : 'none';
+  bothBtn.style.display = (hasAtk && hasDmg) ? 'block' : 'none';
+});
+
+function doAtkRoll() {
+  if (!arCurrentAction || arCurrentAction.attackBonus === undefined) return;
+  const atk = arCurrentAction.attackBonus;
+  const result = rollDiceSet(1, 20, atk, arAdv);
+  const isCrit = result.rolls[0] === 20;
+  const isFumble = result.rolls[0] === 1;
+  const vsAC = parseInt(document.getElementById('ar-vs-ac').value);
+
+  const el = document.getElementById('ar-atk-result');
+  el.textContent = result.total;
+  el.className = 'dice-result-display' + (isCrit ? ' crit' : isFumble ? ' fumble' : '');
+
+  let breakStr = formatRollBreakdown(result, 1, 20, atk, arAdv);
+  if (!isNaN(vsAC)) {
+    const hit = result.rolls[0] !== 1 && (isCrit || result.total >= vsAC);
+    breakStr += `<div style="font-weight:bold;font-size:0.9rem;color:${hit?'var(--green-bright)':'var(--red-bright)'};">${isCrit?'★ CRITICAL HIT':isFumble?'✖ FUMBLE':hit?'HIT (≥ AC '+vsAC+')':'MISS (< AC '+vsAC+')'}</div>`;
+  } else if (isCrit) {
+    breakStr += `<div style="font-weight:bold;font-size:0.9rem;color:var(--green-bright);">★ CRITICAL HIT</div>`;
+  } else if (isFumble) {
+    breakStr += `<div style="font-weight:bold;font-size:0.9rem;color:var(--red-bright);">✖ FUMBLE</div>`;
+  }
+  document.getElementById('ar-atk-break').innerHTML = breakStr;
+  return result;
+}
+
+function doDmgRoll(crit = false) {
+  if (!arCurrentAction) return;
+  const parsed = parseDamageStr(arCurrentAction.damage);
+  if (!parsed) return;
+  const count = crit ? parsed.count * 2 : parsed.count;
+  const result = rollDiceSet(count, parsed.sides, parsed.mod, 'none');
+
+  const el = document.getElementById('ar-dmg-result');
+  el.textContent = result.total;
+  el.className = 'dice-result-display';
+  el.style.color = 'var(--red-bright)';
+
+  let breakStr = formatRollBreakdown(result, count, parsed.sides, parsed.mod, 'none');
+  if (crit) breakStr += `<div style="font-weight:bold;font-size:0.85rem;color:var(--green-bright);">★ Critical — double dice!</div>`;
+  if (arCurrentAction.damageType && arCurrentAction.damageType !== '—') {
+    breakStr += `<div class="text-xs text-muted" style="margin-top:2px;">${arCurrentAction.damageType} damage</div>`;
+  }
+  document.getElementById('ar-dmg-break').innerHTML = breakStr;
+}
+
+document.getElementById('ar-roll-atk').addEventListener('click', () => doAtkRoll());
+document.getElementById('ar-roll-dmg').addEventListener('click', () => doDmgRoll(false));
+document.getElementById('ar-roll-both').addEventListener('click', () => {
+  const atkResult = doAtkRoll();
+  const isCrit = atkResult && atkResult.rolls[0] === 20;
+  doDmgRoll(isCrit);
+});
+
+// repopulate when character loads
+const _origRenderAll = renderAll;
+renderAll = function() {
+  _origRenderAll();
+  populateActionSelect();
+  renderHistory();
+  renderQueueQuickAdd();
+};
+
+// ════════════════════════════════════════ LAYOUT TOGGLE
+(function() {
+  const saved = localStorage.getItem('dnd-layout') || 'desktop';
+  function applyLayout(l) {
+    document.body.className = 'layout-' + l;
+    document.getElementById('btn-layout-desktop').classList.toggle('active', l === 'desktop');
+    document.getElementById('btn-layout-ipad').classList.toggle('active', l === 'ipad');
+    localStorage.setItem('dnd-layout', l);
+  }
+  document.getElementById('btn-layout-desktop').addEventListener('click', () => applyLayout('desktop'));
+  document.getElementById('btn-layout-ipad').addEventListener('click', () => applyLayout('ipad'));
+  applyLayout(saved);
+})();
+</script>
+</div><!-- /#app-frame -->
+</body>
+</html>

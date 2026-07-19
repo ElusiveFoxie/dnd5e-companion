@@ -1,0 +1,313 @@
+{
+  "character": {
+    "name": "Silas",
+    "level": 3,
+    "race": "Half-Elf",
+    "class": "Wizard",
+    "subclass": "School of Divination",
+    "background": "Sage",
+    "alignment": "Chaotic Good",
+    "xp": 900,
+    "xpNext": 2700,
+    "portrait": ""
+  },
+  "stats": {
+    "STR": 8,
+    "DEX": 12,
+    "CON": 10,
+    "INT": 16,
+    "WIS": 14,
+    "CHA": 16
+  },
+  "combat": {
+    "hp": 14,
+    "hpMax": 14,
+    "hpTemp": 0,
+    "ac": 11,
+    "initiative": 1,
+    "speed": 30,
+    "proficiencyBonus": 2,
+    "deathSaves": { "successes": 0, "failures": 0 },
+    "statusEffects": []
+  },
+  "spellcasting": {
+    "spellAttackBonus": 5,
+    "spellSaveDC": 13,
+    "spellcastingAbility": "INT",
+    "arcaneRecovery": { "used": false, "uses": 1, "maxUses": 1 },
+    "portent": [14, 3],
+    "inspiration": 1,
+    "spellSlots": {
+      "1": { "current": 4, "max": 4 },
+      "2": { "current": 2, "max": 2 }
+    },
+    "preparedSpells": [
+      "Cure Wounds", "Chromatic Orb", "Tasha's Hideous Laughter", "Sleep",
+      "Thunderwave", "Heroism", "Faerie Fire", "Find Familiar",
+      "Misty Step", "Shield", "Invisibility", "Hold Person"
+    ],
+    "knownCantrips": ["Mage Hand", "Minor Illusion", "Vicious Mockery"]
+  },
+  "_note_bonuses": "Skill and saving throw bonuses store ONLY the proficiency bonus — stat modifiers are shown separately in the ability score block.",
+  "savingThrows": {
+    "STR": { "proficient": false, "bonus": 0 },
+    "DEX": { "proficient": false, "bonus": 0 },
+    "CON": { "proficient": false, "bonus": 0 },
+    "INT": { "proficient": true,  "bonus": 2 },
+    "WIS": { "proficient": true,  "bonus": 2 },
+    "CHA": { "proficient": false, "bonus": 0 }
+  },
+  "skills": {
+    "Acrobatics":     { "stat": "DEX", "proficient": false, "bonus": 0 },
+    "Animal Handling":{ "stat": "WIS", "proficient": false, "bonus": 0 },
+    "Arcana":         { "stat": "INT", "proficient": true,  "bonus": 2 },
+    "Athletics":      { "stat": "STR", "proficient": false, "bonus": 0 },
+    "Deception":      { "stat": "CHA", "proficient": false, "bonus": 0 },
+    "History":        { "stat": "INT", "proficient": true,  "bonus": 2 },
+    "Insight":        { "stat": "WIS", "proficient": true,  "bonus": 2 },
+    "Intimidation":   { "stat": "CHA", "proficient": false, "bonus": 0 },
+    "Investigation":  { "stat": "INT", "proficient": false, "bonus": 0 },
+    "Medicine":       { "stat": "WIS", "proficient": true,  "bonus": 2 },
+    "Nature":         { "stat": "INT", "proficient": false, "bonus": 0 },
+    "Perception":     { "stat": "WIS", "proficient": true,  "bonus": 2 },
+    "Performance":    { "stat": "CHA", "proficient": false, "bonus": 0 },
+    "Persuasion":     { "stat": "CHA", "proficient": true,  "bonus": 2 },
+    "Religion":       { "stat": "INT", "proficient": false, "bonus": 0 },
+    "Sleight of Hand":{ "stat": "DEX", "proficient": false, "bonus": 0 },
+    "Stealth":        { "stat": "DEX", "proficient": false, "bonus": 0 },
+    "Survival":       { "stat": "WIS", "proficient": false, "bonus": 0 }
+  },
+  "passivePerception": 14,
+  "languages": ["Common", "Elvish", "Draconic", "Infernal", "Sylvan"],
+  "passiveAbilities": [
+    { "name": "Darkvision", "description": "60ft (Race: Half-Elf)" },
+    { "name": "Fey Ancestry", "description": "Advantage on saving throws against being charmed (Race: Half-Elf)" },
+    { "name": "Magic Can't Put You to Sleep", "description": "Immune to magical sleep (Race: Half-Elf)" },
+    { "name": "Portent", "description": "Replace any d20 roll with portent die result — 2 dice per long rest (Subclass: Divination)" },
+    { "name": "Divination Savant", "description": "Half cost to copy divination spells into spellbook (Subclass: Divination)" }
+  ],
+  "equipment": {
+    "armor": [
+      { "name": "Basic Mage Robes", "type": "Clothing", "ac": 0, "equipped": true }
+    ],
+    "weapons": [
+      {
+        "name": "Thunder Staff",
+        "attackBonus": 1,
+        "damage": "1d6-1",
+        "damageType": "Bludgeoning",
+        "equipped": true,
+        "notes": "Versatile (1d8-1) · Magic item — see Thunderbolt ability"
+      },
+      {
+        "name": "Simple Staff",
+        "attackBonus": 1,
+        "damage": "1d6-1",
+        "damageType": "Bludgeoning",
+        "equipped": false,
+        "notes": "Versatile (1d8-1) · Non-magical backup"
+      }
+    ],
+    "magic": [
+      {
+        "name": "Thunder Staff",
+        "description": "Quarterstaff that can call down Thunderbolt: 4d6 Thunder damage in a 5ft radius. DEX save DC 13 for half. 5 turn cooldown between uses.",
+        "charges": 5,
+        "maxCharges": 5,
+        "condition": "Requires: outdoor / no rooftop + cloudy sky"
+      },
+      {
+        "name": "Magic Amulet",
+        "description": "Cast Shield (reaction, +5 AC until start of your next turn, blocks Magic Missile) without expending a spell slot.",
+        "charges": 1,
+        "maxCharges": 1,
+        "condition": "Once per long rest"
+      }
+    ],
+    "scrolls": [
+      { "name": "Scroll of Command",                   "level": 1, "quantity": 1 },
+      { "name": "Scroll of Protection from Good and Evil", "level": 1, "quantity": 1 },
+      { "name": "Scroll of Witch Bolt",                "level": 1, "quantity": 1 },
+      { "name": "Scroll of Expeditious Retreat",       "level": 1, "quantity": 1 }
+    ],
+    "consumables": [
+      { "name": "Health Potion",  "description": "Heal 2d4+2 HP",                        "quantity": 3 },
+      { "name": "Oil Bottle",     "description": "Lamp oil; can coat a weapon or surface", "quantity": 9 },
+      { "name": "Air Mushroom",   "description": "Consume to breathe underwater for 1 hour","quantity": 1 }
+    ],
+    "inventory": [
+      { "name": "Spellbook",              "quantity": 1 },
+      { "name": "Silver Medallion (Focus)","quantity": 1, "notes": "Arcane focus" },
+      { "name": "Sage Kit",               "quantity": 1, "notes": "Herbalism & research set" },
+      { "name": "Ink Bottle",             "quantity": 1 },
+      { "name": "Quill",                  "quantity": 1 },
+      { "name": "Simple Knife",           "quantity": 1, "notes": "Not used in battle" },
+      { "name": "Letter",                 "quantity": 1 },
+      { "name": "Dragon's Fang",          "quantity": 1 },
+      { "name": "Obsidian Piece",         "quantity": 5 },
+      { "name": "Medic Kit",              "quantity": 1 },
+      { "name": "Lantern",                "quantity": 1 },
+      { "name": "Azimuth Rock",           "quantity": 1 }
+    ],
+    "gold": 5,
+    "silver": 21,
+    "copper": 91
+  },
+  "actions": {
+    "actions": [
+      {
+        "name": "Thunder Staff",
+        "type": "Weapon Attack",
+        "attackBonus": 1,
+        "damage": "1d6-1",
+        "damageType": "Bludgeoning",
+        "notes": "Versatile (1d8-1) · Magic weapon"
+      },
+      {
+        "name": "Thunderbolt",
+        "type": "Magic Item (5/LR)",
+        "damage": "4d6",
+        "damageType": "Thunder",
+        "notes": "5ft radius · DEX save DC 13 for half · 5-turn cooldown · ⚠ No rooftop + cloudy sky required"
+      },
+      {
+        "name": "Vicious Mockery",
+        "type": "Cantrip",
+        "damage": "1d4",
+        "damageType": "Psychic",
+        "notes": "CHA save DC 13 or Disadv. on next attack roll"
+      },
+      {
+        "name": "Chromatic Orb",
+        "type": "1st Level Spell",
+        "attackBonus": 5,
+        "damage": "3d8",
+        "damageType": "Chosen element",
+        "notes": "90ft range, choose element"
+      },
+      {
+        "name": "Sleep",
+        "type": "1st Level Spell",
+        "damage": "5d8 HP pool",
+        "damageType": "—",
+        "notes": "20ft radius, lowest HP first, unconscious"
+      },
+      {
+        "name": "Thunderwave",
+        "type": "1st Level Spell",
+        "damage": "2d8",
+        "damageType": "Thunder",
+        "notes": "15ft cube · CON DC 13 · pushed 10ft on fail"
+      },
+      {
+        "name": "Tasha's Hideous Laughter",
+        "type": "1st Level Spell",
+        "damage": "—",
+        "damageType": "—",
+        "notes": "WIS DC 13 · Prone + Incapacitated, concentration"
+      },
+      {
+        "name": "Cure Wounds",
+        "type": "1st Level Spell",
+        "damage": "1d8+3",
+        "damageType": "Healing",
+        "notes": "Touch, restore HP"
+      },
+      {
+        "name": "Heroism",
+        "type": "1st Level Spell",
+        "damage": "—",
+        "damageType": "—",
+        "notes": "Touch · immune to fear · +3 temp HP/turn, conc."
+      },
+      {
+        "name": "Faerie Fire",
+        "type": "1st Level Spell",
+        "damage": "—",
+        "damageType": "—",
+        "notes": "20ft cube · DEX DC 13 · Attack with advantage, conc."
+      },
+      {
+        "name": "Hold Person",
+        "type": "2nd Level Spell",
+        "damage": "—",
+        "damageType": "—",
+        "notes": "WIS DC 13 · Humanoid only · Paralyzed, conc. up to 1 min"
+      },
+      {
+        "name": "Invisibility",
+        "type": "2nd Level Spell",
+        "damage": "—",
+        "damageType": "—",
+        "notes": "Touch · invisible until attacks or casts, conc."
+      },
+      {
+        "name": "Scroll: Command",
+        "type": "Scroll (1st)",
+        "damage": "—",
+        "damageType": "—",
+        "notes": "WIS DC 13 · 1 word command, target obeys next turn"
+      },
+      {
+        "name": "Scroll: Witch Bolt",
+        "type": "Scroll (1st)",
+        "attackBonus": 5,
+        "damage": "1d12",
+        "damageType": "Lightning",
+        "notes": "30ft range · sustained each turn as bonus action, conc."
+      },
+      {
+        "name": "Scroll: Expeditious Retreat",
+        "type": "Scroll (1st)",
+        "damage": "—",
+        "damageType": "—",
+        "notes": "Bonus action to Dash each turn, conc. up to 10 min"
+      },
+      {
+        "name": "Scroll: Protection from Good and Evil",
+        "type": "Scroll (1st)",
+        "damage": "—",
+        "damageType": "—",
+        "notes": "Touch · conc. 10 min · protect from aberrations/celestials/elementals/fey/fiends/undead"
+      },
+      {
+        "name": "Health Potion",
+        "type": "Consumable",
+        "damage": "2d4+2",
+        "damageType": "Healing",
+        "notes": "Bonus action to use · 3 remaining"
+      },
+      {
+        "name": "Dash",
+        "type": "Action",
+        "notes": "Double movement speed this turn"
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Misty Step",
+        "type": "2nd Level Spell",
+        "notes": "Teleport up to 30ft to a visible location"
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Shield",
+        "type": "1st Level Spell",
+        "notes": "+5 AC until start of next turn · blocks Magic Missile · uses spell slot"
+      },
+      {
+        "name": "Magic Amulet: Shield",
+        "type": "Magic Item (1/LR)",
+        "notes": "+5 AC until start of next turn · blocks Magic Missile · no spell slot · once per long rest"
+      }
+    ]
+  },
+  "companions": [
+    { "name": "Burgel",  "race": "Gnome",    "class": "Bard",      "hpMax": 10 },
+    { "name": "Ormenos", "race": "Human",    "class": "Cleric",    "hpMax": 14 },
+    { "name": "Hitaxa",  "race": "Tiefling", "class": "Rogue",     "hpMax": 10 },
+    { "name": "Szymon",  "race": "Orc",      "class": "Barbarian", "hpMax": 20 }
+  ],
+  "notes": ""
+}
